@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OmniHub — Commercial Video Generator</title>
+  <title>OmniHub — Commercial Video Generator (1080p)</title>
   <style>
     :root {
       --bg-0: #0b0c0e;
@@ -95,11 +95,6 @@
       background: var(--bg-2);
       color: var(--text-1);
     }
-    .btn-secondary {
-      background: var(--bg-2);
-      color: var(--text-1);
-    }
-    .btn-secondary:hover { background: #222630; }
     .btn-primary {
       background: var(--accent);
       border-color: var(--accent);
@@ -218,7 +213,7 @@
         <div class="brand-badge">O</div>
         <div>
           <h1>OmniHub Commercial Video Renderer (1080p)</h1>
-          <p>Real-time Canvas motion graphics + synthesized Web Audio soundtrack + direct browser video export</p>
+          <p>Clean Canvas motion graphics + synthesized Web Audio soundtrack + direct browser export</p>
         </div>
       </div>
       <div class="controls">
@@ -242,7 +237,7 @@
 
     <div class="timeline-card">
       <div class="timeline-meta">
-        <span>Active Scene: <strong id="scene-label">1. The Hook — One Hub</strong></span>
+        <span>Active Scene: <strong id="scene-label">1. The Hook — Too many tabs. One solution.</strong></span>
         <span id="time-label">00:00.0 / 01:00.0</span>
       </div>
       <div id="scrub-track" class="scrub-track">
@@ -275,16 +270,17 @@
     const ctx = canvas.getContext("2d");
     const W = 1920;
     const H = 1080;
+    const FONT_UI = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif';
 
     const SCENES = [
-      { id: 0, name: "1. The Hook", title: "Too many tabs. One solution.", sub: "Replace five scattered apps with one unified hub." },
-      { id: 1, name: "2. Servers & Discovery", title: "Servers built for every community.", sub: "Explore public Gaming, Tech, Music & Art communities." },
-      { id: 2, name: "3. Open DMs & Groups", title: "Message anyone. No friend request required.", sub: "Start instant 1-on-1 or Group DMs with built-in privacy." },
+      { id: 0, name: "1. The Hook", title: "Too many tabs. One solution.", sub: "Replace five scattered apps with one unified workspace." },
+      { id: 1, name: "2. Servers & Discovery", title: "Servers built for every community.", sub: "Create your own server or join public Gaming, Tech & Music hubs." },
+      { id: 2, name: "3. Open DMs & Groups", title: "Message anyone. No friend request required.", sub: "Start instant 1-on-1 or Group DMs with built-in privacy controls." },
       { id: 3, name: "4. Live Chat Superpowers", title: "Real-time chat with superpowers.", sub: "Live typing dots, @mentions, slash commands, polls & VIP Spotlight." },
-      { id: 4, name: "5. Voice & Soundboard", title: "Crystal-clear voice & soundboard.", sub: "One-click voice rooms with Airhorn, Victory & live speaking rings." },
-      { id: 5, name: "6. Feed & Watch Hub", title: "Post. Stream. Watch together.", sub: "Share updates on the Social Feed & stream videos in Watch Hub." },
+      { id: 4, name: "5. Voice & Soundboard", title: "Crystal-clear voice & soundboard.", sub: "One-click voice rooms with live speaking rings and sound effects." },
+      { id: 5, name: "6. Feed & Watch Hub", title: "Post. Stream. Watch together.", sub: "Share moments on the Social Feed & stream videos in Watch Hub." },
       { id: 6, name: "7. OmniCoins & VIP", title: "Earn OmniCoins. Flex your style.", sub: "Unlock animated avatar rings, gold nameplates & Permanent VIP." },
-      { id: 7, name: "8. Cross-OS Finale", title: "OmniHub — Your world, connected.", sub: "Installable on Desktop, iOS, iPadOS & Android with live alerts." }
+      { id: 7, name: "8. Cross-OS Finale", title: "OmniHub — Your world, connected.", sub: "Installable on Desktop, iOS, iPadOS & Android with live notifications." }
     ];
 
     const state = {
@@ -303,7 +299,7 @@
     };
 
     /* =========================================================================
-       MATH & EASING HELPERS
+       MATH, EASING & SAFE TYPOGRAPHY HELPERS (ZERO TEXT OVERFLOW / LEAKS)
     ========================================================================= */
     const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
     const lerp = (a, b, t) => a + (b - a) * t;
@@ -319,18 +315,94 @@
     };
 
     function drawCard(x, y, w, h, r, fill, stroke = null, lw = 2) {
+      ctx.save();
       ctx.beginPath();
       ctx.roundRect(x, y, w, h, r);
       if (fill) { ctx.fillStyle = fill; ctx.fill(); }
       if (stroke) { ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.stroke(); }
+      ctx.restore();
+    }
+
+    function drawText(text, x, y, opts = {}) {
+      const {
+        size = 18,
+        weight = "600",
+        color = "#ffffff",
+        align = "left",
+        baseline = "middle",
+        maxWidth = null
+      } = opts;
+      ctx.save();
+      ctx.font = `${weight} ${size}px ${FONT_UI}`;
+      ctx.fillStyle = color;
+      ctx.textAlign = align;
+      ctx.textBaseline = baseline;
+
+      let out = String(text ?? "");
+      if (maxWidth && maxWidth > 20 && ctx.measureText(out).width > maxWidth) {
+        while (out.length > 1 && ctx.measureText(out + "…").width > maxWidth) {
+          out = out.slice(0, -1);
+        }
+        out += "…";
+      }
+      ctx.fillText(out, x, y);
+      ctx.restore();
+    }
+
+    function drawWrappedText(text, x, y, maxWidth, lineHeight, opts = {}) {
+      const { size = 16, weight = "500", color = "#a1a7b5", maxLines = 3 } = opts;
+      ctx.save();
+      ctx.font = `${weight} ${size}px ${FONT_UI}`;
+      ctx.fillStyle = color;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+
+      const words = String(text ?? "").split(/\s+/);
+      const lines = [];
+      let current = "";
+      for (const word of words) {
+        const test = current ? `${current} ${word}` : word;
+        if (ctx.measureText(test).width <= maxWidth) {
+          current = test;
+        } else {
+          if (current) lines.push(current);
+          current = word;
+        }
+      }
+      if (current) lines.push(current);
+
+      lines.slice(0, maxLines).forEach((ln, idx) => {
+        let renderLn = ln;
+        if (idx === maxLines - 1 && lines.length > maxLines) {
+          while (renderLn.length > 1 && ctx.measureText(renderLn + "…").width > maxWidth) {
+            renderLn = renderLn.slice(0, -1);
+          }
+          renderLn += "…";
+        }
+        ctx.fillText(renderLn, x, y + idx * lineHeight);
+      });
+      ctx.restore();
+    }
+
+    function drawPill(x, y, w, h, r, fill, stroke, text, textOpts = {}) {
+      drawCard(x, y, w, h, r, fill, stroke, textOpts.lw || 1.5);
+      drawText(text, x + w / 2, y + h / 2 + 1, {
+        size: textOpts.size || 15,
+        weight: textOpts.weight || "700",
+        color: textOpts.color || "#ffffff",
+        align: "center",
+        baseline: "middle",
+        maxWidth: w - 16
+      });
     }
 
     function drawAvatar(cx, cy, radius, color, letter, speaking = false, prism = false) {
+      ctx.save();
       if (speaking) {
         ctx.beginPath();
-        ctx.arc(cx, cy, radius + 9, 0, Math.PI * 2);
+        ctx.arc(cx, cy, radius + 8, 0, Math.PI * 2);
         ctx.strokeStyle = "#23a55a";
-        ctx.lineWidth = 5;
+        ctx.lineWidth = 4.5;
         ctx.stroke();
       }
       if (prism) {
@@ -340,9 +412,9 @@
         grad.addColorStop(0.7, "#fbbf24");
         grad.addColorStop(1, "#10b981");
         ctx.beginPath();
-        ctx.arc(cx, cy, radius + 8, 0, Math.PI * 2);
+        ctx.arc(cx, cy, radius + 7, 0, Math.PI * 2);
         ctx.strokeStyle = grad;
-        ctx.lineWidth = 6;
+        ctx.lineWidth = 5.5;
         ctx.stroke();
       }
       ctx.beginPath();
@@ -351,30 +423,31 @@
       ctx.fill();
 
       ctx.fillStyle = "#ffffff";
-      ctx.font = `700 ${Math.round(radius * 0.9)}px Inter, sans-serif`;
+      ctx.font = `700 ${Math.round(radius * 0.88)}px ${FONT_UI}`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(letter, cx, cy + 2);
+      ctx.fillText(letter, cx, cy + 1);
+      ctx.restore();
     }
 
     function drawCursor(x, y, clicking = false) {
+      ctx.save();
       if (clicking) {
         ctx.beginPath();
-        ctx.arc(x, y, 26, 0, Math.PI * 2);
-        ctx.strokeStyle = "rgba(88, 101, 242, 0.75)";
+        ctx.arc(x, y, 24, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(88, 101, 242, 0.85)";
         ctx.lineWidth = 4;
         ctx.stroke();
       }
-      ctx.save();
       ctx.translate(x, y);
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.lineTo(0, 32);
-      ctx.lineTo(9, 24);
-      ctx.lineTo(16, 38);
-      ctx.lineTo(22, 35);
-      ctx.lineTo(15, 21);
-      ctx.lineTo(26, 21);
+      ctx.lineTo(0, 30);
+      ctx.lineTo(8, 22);
+      ctx.lineTo(15, 36);
+      ctx.lineTo(21, 33);
+      ctx.lineTo(14, 19);
+      ctx.lineTo(24, 19);
       ctx.closePath();
       ctx.fillStyle = "#ffffff";
       ctx.fill();
@@ -427,15 +500,12 @@
         playTone(587.33, 0.05, 0.22, "sine", 0.08);
         playTone(880, 0.14, 0.28, "sine", 0.08);
       } else if (sceneIdx === 4) {
-        // Soundboard Airhorn + Victory chord
         playTone(440, 0.1, 0.16, "sawtooth", 0.06);
         playTone(554, 0.1, 0.16, "sawtooth", 0.05);
         playTone(440, 0.3, 0.38, "sawtooth", 0.07);
       } else if (sceneIdx === 6) {
-        // Coin shimmer
         [987.77, 1318.5, 1567.98].forEach((f, i) => playTone(f, i * 0.07, 0.28, "triangle", 0.07));
       } else if (sceneIdx === 7) {
-        // Signature two-note OmniHub chime
         playTone(587.33, 0.15, 0.35, "sine", 0.1);
         playTone(880, 0.28, 0.55, "sine", 0.1);
       } else {
@@ -469,21 +539,20 @@
     }
 
     /* =========================================================================
-       SCENE RENDERERS (1920x1080 MOTION GRAPHICS)
+       SHARED CHROME & APP SHELL (STRICT BOUNDARIES: y=56..900, CAPTION y=924..1036)
     ========================================================================= */
     function drawBackgroundGrid(tGlobal) {
       ctx.fillStyle = "#0b0c0e";
       ctx.fillRect(0, 0, W, H);
 
-      // Subtle animated radial indigo glow
-      const glow = ctx.createRadialGradient(W * 0.5, H * 0.45, 60, W * 0.5, H * 0.45, 860);
-      glow.addColorStop(0, "rgba(88, 101, 242, 0.16)");
+      const glow = ctx.createRadialGradient(W * 0.5, H * 0.44, 60, W * 0.5, H * 0.44, 880);
+      glow.addColorStop(0, "rgba(88, 101, 242, 0.17)");
       glow.addColorStop(0.6, "rgba(56, 189, 248, 0.04)");
       glow.addColorStop(1, "rgba(11, 12, 14, 0)");
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, W, H);
 
-      // Architectural grid lines
+      ctx.save();
       ctx.strokeStyle = "rgba(255, 255, 255, 0.03)";
       ctx.lineWidth = 1;
       const offset = (tGlobal * 24) % 64;
@@ -493,6 +562,7 @@
       for (let y = offset; y < H; y += 64) {
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
       }
+      ctx.restore();
     }
 
     function drawBottomCaptionBanner(scene, p) {
@@ -500,40 +570,32 @@
       ctx.save();
       ctx.globalAlpha = clamp(alpha);
 
-      const barW = 1040, barH = 112;
+      const barW = 1160, barH = 110;
       const bx = (W - barW) / 2;
-      const by = H - 144 + (1 - easeOutCubic(Math.min(1, p * 6))) * 24;
+      const by = 926 + (1 - easeOutCubic(Math.min(1, p * 6))) * 22;
 
-      drawCard(bx, by, barW, barH, 18, "rgba(17, 19, 23, 0.92)", "#353b48", 2);
+      drawCard(bx, by, barW, barH, 18, "rgba(17, 19, 23, 0.94)", "#353b48", 2);
+      drawPill(bx + 24, by + 18, 224, 30, 8, "rgba(88, 101, 242, 0.22)", "#5865f2", scene.name.toUpperCase(), {
+        size: 13, color: "#a5b4fc"
+      });
 
-      // Pill badge
-      drawCard(bx + 24, by + 20, 210, 28, 8, "rgba(88, 101, 242, 0.22)", "#5865f2", 1.5);
-      ctx.fillStyle = "#a5b4fc";
-      ctx.font = "700 14px Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(scene.name.toUpperCase(), bx + 129, by + 34);
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "800 30px Inter, sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText(scene.title, bx + 254, by + 35);
-
-      ctx.fillStyle = "#a1a7b5";
-      ctx.font = "500 20px Inter, sans-serif";
-      ctx.fillText(scene.sub, bx + 26, by + 80);
-
+      drawText(scene.title, bx + 266, by + 33, {
+        size: 28, weight: "800", color: "#ffffff", maxWidth: barW - 294
+      });
+      drawText(scene.sub, bx + 26, by + 78, {
+        size: 19, weight: "500", color: "#a1a7b5", maxWidth: barW - 52
+      });
       ctx.restore();
     }
 
-    function drawAppShellBase(activeNav = "home") {
-      const x = 180, y = 76, w = 1560, h = 820;
+    function drawAppShellBase(activeNav = "home", sidebarTitle = "OmniHub", headerTitle = "") {
+      const x = 160, y = 56, w = 1600, h = 844;
       drawCard(x, y, w, h, 22, "#171a20", "#353b48", 2.5);
 
-      // Left 88px Server Rail
+      // Left Server Rail (88px)
       drawCard(x, y, 88, h, 22, "#0b0c0e", null);
       ctx.fillStyle = "#0b0c0e";
-      ctx.fillRect(x + 44, y, 44, h);
+      ctx.fillRect(x + 44, y + 1, 44, h - 2);
 
       const railIcons = [
         { id: "home", label: "O", bg: "#5865f2" },
@@ -547,292 +609,349 @@
       railIcons.forEach((ic, idx) => {
         const cy = y + 54 + idx * 76;
         const active = ic.id === activeNav;
-        if (active) {
-          drawCard(x, cy - 20, 6, 40, 4, "#ffffff");
-        }
-        drawCard(x + 18, cy - 26, 52, 52, active ? 16 : 26, active ? "#5865f2" : ic.bg);
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "700 20px Inter, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(ic.label, x + 44, cy + 1);
+        if (active) drawCard(x, cy - 20, 6, 40, 4, "#ffffff");
+        drawPill(x + 18, cy - 26, 52, 52, active ? 16 : 26, active ? "#5865f2" : ic.bg, null, ic.label, {
+          size: 19, weight: "800"
+        });
       });
 
       // Secondary Sidebar (300px)
+      const sbX = x + 88, sbW = 300;
       ctx.fillStyle = "#111317";
-      ctx.fillRect(x + 88, y + 1, 300, h - 2);
+      ctx.fillRect(sbX, y + 1, sbW, h - 2);
+
+      // Hairline Dividers (Header & Sidebar)
+      ctx.save();
       ctx.strokeStyle = "#262a34";
       ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(x + 388, y); ctx.lineTo(x + 388, y + h); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(sbX + sbW, y); ctx.lineTo(sbX + sbW, y + h);
+      ctx.moveTo(sbX, y + 60); ctx.lineTo(x + w, y + 60);
+      ctx.restore();
 
-      return { x, y, w, h, mainX: x + 388, mainW: w - 388 };
+      drawText(sidebarTitle, sbX + 20, y + 31, { size: 19, weight: "800", maxWidth: sbW - 40 });
+
+      const mainX = sbX + sbW;
+      const mainW = w - (88 + sbW);
+      if (headerTitle) {
+        drawText(headerTitle, mainX + 28, y + 31, { size: 20, weight: "800", maxWidth: mainW - 240 });
+      }
+
+      // Bottom User Status Bar in Sidebar
+      const ubY = y + h - 66;
+      ctx.fillStyle = "#0d0f13";
+      ctx.fillRect(sbX, ubY, sbW - 1, 65);
+      drawAvatar(sbX + 34, ubY + 33, 18, "#5865f2", "A", true, false);
+      drawText("Alex Mercer", sbX + 62, ubY + 24, { size: 15, weight: "700", maxWidth: 160 });
+      drawText("Online · 28,500 🪙", sbX + 62, ubY + 44, { size: 12, weight: "600", color: "#23a55a", maxWidth: 170 });
+
+      return { x, y, w, h, sbX, sbW, mainX, mainW, bodyY: y + 60, bodyH: h - 60 };
     }
 
-    // SCENE 1: Fragmented Tabs -> Unified OmniHub Logo
+    /* =========================================================================
+       SCENE 1: FRAGMENTED TABS -> UNIFIED OMNIHUB LOGO
+    ========================================================================= */
     function renderScene0(p) {
-      const collapse = easeInOutQuart(clamp((p - 0.38) / 0.34));
+      const collapse = easeInOutQuart(clamp((p - 0.36) / 0.34));
       const tabs = [
-        { title: "ChatApp — 14 Unread", x: 320, y: 180, color: "#ef4444" },
-        { title: "VideoStream — Buffering...", x: 1080, y: 160, color: "#f59e0b" },
-        { title: "VoiceCall — Reconnecting", x: 260, y: 580, color: "#10b981" },
-        { title: "ForumBoard — Login Required", x: 1120, y: 560, color: "#38bdf8" },
-        { title: "SocialFeed — Tab #29", x: 690, y: 130, color: "#a855f7" }
+        { title: "ChatApp — 14 Unread", sub: "Disconnected from voice server...", x: 260, y: 130, color: "#ef4444" },
+        { title: "VideoStream — Buffering", sub: "1080p stream paused...", x: 1200, y: 120, color: "#f59e0b" },
+        { title: "VoiceCall — Reconnecting", sub: "High packet loss detected", x: 220, y: 560, color: "#10b981" },
+        { title: "ForumBoard — Login Again", sub: "Session expired 2m ago", x: 1230, y: 550, color: "#38bdf8" },
+        { title: "SocialFeed — Tab #29", sub: "Memory usage: 2.4 GB", x: 740, y: 90, color: "#a855f7" }
       ];
 
       if (collapse < 0.98) {
         tabs.forEach((tb, i) => {
-          const jitterX = Math.sin(p * 30 + i) * 10 * (1 - collapse);
-          const jitterY = Math.cos(p * 26 + i) * 8 * (1 - collapse);
-          const cx = lerp(tb.x, W / 2 - 210, collapse) + jitterX;
-          const cy = lerp(tb.y, H / 2 - 120, collapse) + jitterY;
+          const jx = Math.sin(p * 28 + i) * 9 * (1 - collapse);
+          const jy = Math.cos(p * 24 + i) * 7 * (1 - collapse);
+          const cx = lerp(tb.x, W / 2 - 220, collapse) + jx;
+          const cy = lerp(tb.y, H / 2 - 140, collapse) + jy;
           ctx.save();
-          ctx.globalAlpha = 1 - collapse * 0.85;
-          drawCard(cx, cy, 420, 240, 16, "#171a20", tb.color, 3);
-          ctx.fillStyle = tb.color;
-          ctx.fillRect(cx, cy, 420, 38);
-          ctx.fillStyle = "#ffffff";
-          ctx.font = "700 18px Inter, sans-serif";
-          ctx.textAlign = "left";
-          ctx.fillText(tb.title, cx + 16, cy + 25);
+          ctx.globalAlpha = 1 - collapse * 0.88;
+          drawCard(cx, cy, 440, 220, 16, "#171a20", tb.color, 2.5);
+          // Window header bar
+          drawCard(cx, cy, 440, 42, 16, "#1e222a");
+          ctx.fillStyle = "#1e222a";
+          ctx.fillRect(cx, cy + 20, 440, 22);
+          ["#ef4444", "#f59e0b", "#23a55a"].forEach((dot, dIdx) => {
+            ctx.beginPath();
+            ctx.arc(cx + 22 + dIdx * 18, cy + 21, 5.5, 0, Math.PI * 2);
+            ctx.fillStyle = dot;
+            ctx.fill();
+          });
+          drawText(tb.title, cx + 84, cy + 21, { size: 15, weight: "700", maxWidth: 335 });
+          drawText(tb.sub, cx + 24, cy + 92, { size: 16, weight: "500", color: "#a1a7b5", maxWidth: 392 });
+          drawCard(cx + 24, cy + 132, 260, 14, 7, "#262a34");
+          drawCard(cx + 24, cy + 160, 180, 14, 7, "#262a34");
           ctx.restore();
         });
       }
 
-      // Central OmniHub Emblem Emergence
-      const heroScale = easeOutBack(clamp((p - 0.48) / 0.32));
+      const heroScale = easeOutBack(clamp((p - 0.46) / 0.34));
       if (heroScale > 0.01) {
         ctx.save();
-        ctx.translate(W / 2, H / 2 - 40);
+        ctx.translate(W / 2, H / 2 - 70);
         ctx.scale(heroScale, heroScale);
 
-        // Shockwave ring
-        const ringR = 110 + clamp((p - 0.52) * 3) * 260;
+        const ringR = 110 + clamp((p - 0.5) * 3) * 280;
         ctx.beginPath();
-        ctx.arc(0, 0, ringR, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(88, 101, 242, ${Math.max(0, 0.6 - (p - 0.52) * 1.4)})`;
+        ctx.arc(0, -30, ringR, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(88, 101, 242, ${Math.max(0, 0.65 - (p - 0.5) * 1.4)})`;
         ctx.lineWidth = 6;
         ctx.stroke();
 
-        drawCard(-90, -90, 180, 180, 44, "#5865f2", "#a5b4fc", 4);
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "800 106px Inter, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("O", 0, 6);
-
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "800 64px Inter, sans-serif";
-        ctx.fillText("OmniHub", 0, 155);
+        drawCard(-90, -120, 180, 180, 44, "#5865f2", "#a5b4fc", 4);
+        drawText("O", 0, -26, { size: 108, weight: "800", align: "center" });
+        drawText("OmniHub", 0, 122, { size: 68, weight: "800", align: "center" });
+        drawText("One Hub. Everything Connected.", 0, 180, { size: 26, weight: "600", color: "#a1a7b5", align: "center" });
         ctx.restore();
       }
     }
 
-    // SCENE 2: Servers & Public Server Discovery
+    /* =========================================================================
+       SCENE 2: SERVERS & PUBLIC SERVER DISCOVERY
+    ========================================================================= */
     function renderScene1(p) {
-      const ui = drawAppShellBase("disc");
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "700 22px Inter, sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText("Discover Servers", ui.x + 112, ui.y + 44);
+      const ui = drawAppShellBase("disc", "Discover", "🧭 Discover Public Servers");
+      drawPill(ui.x + ui.w - 310, ui.y + 13, 282, 34, 9, "#0b0c0e", "#262a34", "🔍 Search communities...", {
+        size: 14, weight: "500", color: "#a1a7b5"
+      });
 
-      const cats = ["All", "Gaming", "Tech", "Music", "Art"];
+      const cats = ["All Communities", "Gaming", "Tech & Dev", "Music & Audio", "Art & Design"];
       cats.forEach((c, i) => {
         const active = i === 1;
-        drawCard(ui.x + 110, ui.y + 84 + i * 52, 254, 42, 10, active ? "#2b313d" : "transparent");
-        ctx.fillStyle = active ? "#ffffff" : "#a1a7b5";
-        ctx.font = "600 18px Inter, sans-serif";
-        ctx.fillText(`#  ${c}`, ui.x + 128, ui.y + 111 + i * 52);
+        const cy = ui.bodyY + 22 + i * 52;
+        drawCard(ui.sbX + 14, cy, ui.sbW - 28, 42, 10, active ? "#2b313d" : "transparent");
+        drawText(`#  ${c}`, ui.sbX + 28, cy + 21, {
+          size: 16, weight: active ? "700" : "500", color: active ? "#ffffff" : "#a1a7b5", maxWidth: ui.sbW - 56
+        });
       });
 
       const cards = [
-        { name: "Night Owls Gaming", members: "1,480 online", cat: "Gaming", color: "#5865f2" },
-        { name: "Synth & Beats Lab", members: "892 online", cat: "Music", color: "#ec4899" },
-        { name: "Full-Stack Builders", members: "2,110 online", cat: "Tech", color: "#10b981" },
-        { name: "Anime & Art Club", members: "640 online", cat: "Art", color: "#f59e0b" }
+        { name: "Night Owls Gaming", members: "1,480 online", cat: "Gaming", desc: "Late-night ranked squads, tournaments & watch parties.", color: "#5865f2" },
+        { name: "Synth & Beats Lab", members: "892 online", cat: "Music", desc: "Share stems, sound packs & live feedback sessions.", color: "#ec4899" },
+        { name: "Full-Stack Builders", members: "2,110 online", cat: "Tech", desc: "Web apps, open-source showcases & code reviews.", color: "#10b981" },
+        { name: "Anime & Art Club", members: "640 online", cat: "Art", desc: "Daily sketch prompts, watch nights & creator commissions.", color: "#f59e0b" }
       ];
+
+      const padX = 36, padY = 26, gapX = 28, gapY = 24;
+      const cw = (ui.mainW - padX * 2 - gapX) / 2;
+      const ch = (ui.bodyH - padY * 2 - gapY) / 2;
+
       cards.forEach((cd, idx) => {
         const col = idx % 2, row = Math.floor(idx / 2);
-        const cx = ui.mainX + 44 + col * 550;
-        const cy = ui.y + 54 + row * 330;
-        const pop = easeOutCubic(clamp((p * 1.4) - idx * 0.12));
+        const cx = ui.mainX + padX + col * (cw + gapX);
+        const cy = ui.bodyY + padY + row * (ch + gapY);
+        const pop = easeOutCubic(clamp(p * 1.5 - idx * 0.1));
+
         ctx.save();
         ctx.globalAlpha = pop;
-        drawCard(cx, cy, 510, 290, 16, "#111317", idx === 0 && p > 0.55 ? "#5865f2" : "#262a34", 2.5);
-        drawCard(cx, cy, 510, 96, 16, cd.color);
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "800 24px Inter, sans-serif";
-        ctx.fillText(cd.name, cx + 24, cy + 136);
-        ctx.fillStyle = "#23a55a";
-        ctx.font = "600 17px Inter, sans-serif";
-        ctx.fillText(`● ${cd.members} · ${cd.cat}`, cx + 24, cy + 170);
+        const joined = idx === 0 && p > 0.6;
+        drawCard(cx, cy, cw, ch, 16, "#111317", joined ? "#23a55a" : "#262a34", 2.5);
+        drawCard(cx, cy, cw, 88, 16, cd.color);
+        ctx.fillStyle = cd.color;
+        ctx.fillRect(cx, cy + 68, cw, 20);
 
-        const joined = idx === 0 && p > 0.62;
-        drawCard(cx + 24, cy + 212, 462, 48, 10, joined ? "#23a55a" : "#5865f2");
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "700 18px Inter, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(joined ? "✓ Joined Server!" : "Join Community", cx + 255, cy + 242);
-        ctx.textAlign = "left";
+        drawPill(cx + 22, cy + 60, 56, 56, 16, "#171a20", "#353b48", cd.name.slice(0, 2).toUpperCase(), {
+          size: 20, weight: "800"
+        });
+        drawPill(cx + cw - 124, cy + 102, 102, 28, 8, "#1e222a", "#353b48", cd.cat, {
+          size: 13, color: "#d8dee9"
+        });
+
+        drawText(cd.name, cx + 22, cy + 144, { size: 22, weight: "800", maxWidth: cw - 44 });
+        drawText(`● ${cd.members}`, cx + 22, cy + 174, { size: 15, weight: "600", color: "#23a55a", maxWidth: cw - 44 });
+        drawWrappedText(cd.desc, cx + 22, cy + 198, cw - 44, 22, { size: 15, maxLines: 2 });
+
+        drawPill(cx + 22, cy + ch - 64, cw - 44, 44, 10, joined ? "#23a55a" : "#5865f2", null,
+          joined ? "✓ Joined Server" : "Join Community", { size: 16 }
+        );
         ctx.restore();
       });
 
-      const curX = lerp(ui.mainX + 700, ui.mainX + 290, easeInOutQuart(clamp(p * 1.6)));
-      const curY = lerp(ui.y + 500, ui.y + 290, easeInOutQuart(clamp(p * 1.6)));
-      drawCursor(curX, curY, p > 0.58 && p < 0.66);
+      const targetX = ui.mainX + padX + cw / 2;
+      const targetY = ui.bodyY + padY + ch - 42;
+      const curX = lerp(ui.mainX + ui.mainW - 140, targetX, easeInOutQuart(clamp(p * 1.65)));
+      const curY = lerp(ui.bodyY + ui.bodyH - 120, targetY, easeInOutQuart(clamp(p * 1.65)));
+      drawCursor(curX, curY, p > 0.56 && p < 0.65);
     }
 
-    // SCENE 3: Open DMs & Group DMs (No Friend Request Required)
+    /* =========================================================================
+       SCENE 3: OPEN DMS & GROUP DMS (NO FRIEND REQUEST REQUIRED)
+    ========================================================================= */
     function renderScene2(p) {
-      const ui = drawAppShellBase("home");
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "700 20px Inter, sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText("DIRECT MESSAGES", ui.x + 112, ui.y + 44);
-      drawCard(ui.x + 332, ui.y + 22, 36, 34, 8, "#5865f2");
-      ctx.fillStyle = "#fff";
-      ctx.font = "800 22px Inter, sans-serif";
-      ctx.fillText("+", ui.x + 343, ui.y + 46);
+      const ui = drawAppShellBase("home", "Direct Messages", "💬 Direct Messages");
+
+      drawText("CONVERSATIONS", ui.sbX + 20, ui.bodyY + 28, { size: 12, weight: "800", color: "#a1a7b5" });
+      drawPill(ui.sbX + ui.sbW - 48, ui.bodyY + 13, 30, 30, 8, "#5865f2", null, "+", { size: 18 });
 
       const dms = [
-        { name: "Weekend Squad (3)", sub: "Mia: Ready for tonight?", active: true },
-        { name: "Alex Mercer", sub: "Sent a clip", active: false },
-        { name: "Jordan Lee", sub: "Online", active: false }
+        { name: "Weekend Squad (3)", sub: "Mia: Ready for tonight?", active: true, color: "#5865f2" },
+        { name: "Alex Mercer", sub: "Sent a video clip", active: false, color: "#10b981" },
+        { name: "Jordan Kim", sub: "Online", active: false, color: "#38bdf8" }
       ];
       dms.forEach((d, i) => {
-        const dy = ui.y + 84 + i * 74;
-        drawCard(ui.x + 104, dy, 268, 62, 10, d.active ? "#2b313d" : "transparent");
-        drawAvatar(ui.x + 138, dy + 31, 20, i === 0 ? "#5865f2" : "#10b981", d.name[0]);
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "600 17px Inter, sans-serif";
-        ctx.fillText(d.name, ui.x + 170, dy + 27);
-        ctx.fillStyle = "#a1a7b5";
-        ctx.font = "400 14px Inter, sans-serif";
-        ctx.fillText(d.sub, ui.x + 170, dy + 48);
+        const dy = ui.bodyY + 56 + i * 74;
+        drawCard(ui.sbX + 12, dy, ui.sbW - 24, 64, 10, d.active ? "#2b313d" : "transparent");
+        drawAvatar(ui.sbX + 44, dy + 32, 20, d.color, d.name[0]);
+        drawText(d.name, ui.sbX + 76, dy + 23, { size: 16, weight: "700", maxWidth: ui.sbW - 96 });
+        drawText(d.sub, ui.sbX + 76, dy + 44, { size: 13, weight: "500", color: "#a1a7b5", maxWidth: ui.sbW - 96 });
       });
 
-      // Floating New Direct Message Modal
-      const modalScale = easeOutBack(clamp(p * 2.2));
-      const mx = ui.mainX + 180, my = ui.y + 85, mw = 780, mh = 560;
+      // Centered Modal inside Main Content Area
+      const mw = 780, mh = 610;
+      const mx = ui.mainX + (ui.mainW - mw) / 2;
+      const my = ui.bodyY + (ui.bodyH - mh) / 2;
+      const scale = easeOutBack(clamp(p * 2.2));
+
       ctx.save();
       ctx.translate(mx + mw / 2, my + mh / 2);
-      ctx.scale(modalScale, modalScale);
+      ctx.scale(scale, scale);
       ctx.translate(-(mx + mw / 2), -(my + mh / 2));
 
       drawCard(mx, my, mw, mh, 18, "#111317", "#5865f2", 3);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "800 26px Inter, sans-serif";
-      ctx.fillText("Create Group DM — No Friend Request Required", mx + 32, my + 52);
+      drawText("Create Group DM", mx + 30, my + 38, { size: 24, weight: "800" });
+      drawPill(mx + mw - 64, my + 20, 36, 36, 9, "#1e222a", "#353b48", "✕", { size: 16, color: "#a1a7b5" });
 
-      drawCard(mx + 32, my + 74, mw - 64, 42, 10, "rgba(35, 165, 90, 0.16)", "#23a55a", 1.5);
-      ctx.fillStyle = "#4ade80";
-      ctx.font = "600 17px Inter, sans-serif";
-      ctx.fillText("✓ Open DMs Enabled: Message any OmniHub user immediately", mx + 48, my + 101);
+      // Open-DM Notice Banner
+      drawCard(mx + 30, my + 68, mw - 60, 44, 10, "rgba(35, 165, 90, 0.16)", "#23a55a", 1.5);
+      drawText("✓ Open DMs Enabled: Message any user immediately without a friend request", mx + 48, my + 90, {
+        size: 15, weight: "600", color: "#4ade80", maxWidth: mw - 96
+      });
+
+      // Search / Selected Chips Bar
+      drawCard(mx + 30, my + 126, mw - 60, 46, 10, "#0b0c0e", "#353b48", 1.5);
+      if (p > 0.25) {
+        drawPill(mx + 40, my + 133, 128, 32, 8, "#242933", "#5865f2", "Mia Chen ✕", { size: 13 });
+      }
+      if (p > 0.45) {
+        drawPill(mx + 176, my + 133, 142, 32, 8, "#242933", "#5865f2", "Jordan Kim ✕", { size: 13 });
+      }
+      drawText(p > 0.45 ? "Add more..." : "Search by name or @username...", mx + (p > 0.45 ? 332 : p > 0.25 ? 182 : 48), my + 149, {
+        size: 14, weight: "500", color: "#6e7585", maxWidth: 260
+      });
 
       const picks = [
-        { name: "Mia Chen", tag: "@miachen · Not friends yet (Allowed)", checked: p > 0.25, color: "#ec4899" },
-        { name: "Jordan Kim", tag: "@jordank · Not friends yet (Allowed)", checked: p > 0.45, color: "#38bdf8" },
+        { name: "Mia Chen", tag: "@miachen · Not friends yet (DMs Open)", checked: p > 0.25, color: "#ec4899" },
+        { name: "Jordan Kim", tag: "@jordank · Not friends yet (DMs Open)", checked: p > 0.45, color: "#38bdf8" },
         { name: "Liam Park", tag: "@liampark · Online", checked: false, color: "#f59e0b" }
       ];
       picks.forEach((pk, idx) => {
-        const py = my + 138 + idx * 92;
-        drawCard(mx + 32, py, mw - 64, 78, 12, pk.checked ? "#242933" : "#171a20", pk.checked ? "#5865f2" : "#262a34", 2);
-        drawAvatar(mx + 76, py + 39, 24, pk.color, pk.name[0]);
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "700 19px Inter, sans-serif";
-        ctx.fillText(pk.name, mx + 116, py + 34);
-        ctx.fillStyle = "#a1a7b5";
-        ctx.font = "500 15px Inter, sans-serif";
-        ctx.fillText(pk.tag, mx + 116, py + 58);
+        const py = my + 188 + idx * 96;
+        drawCard(mx + 30, py, mw - 60, 82, 12, pk.checked ? "#242933" : "#171a20", pk.checked ? "#5865f2" : "#262a34", 2);
+        drawAvatar(mx + 74, py + 41, 24, pk.color, pk.name[0], true);
+        drawText(pk.name, mx + 114, py + 31, { size: 18, weight: "700", maxWidth: mw - 230 });
+        drawText(pk.tag, mx + 114, py + 54, { size: 14, weight: "500", color: "#a1a7b5", maxWidth: mw - 230 });
 
-        drawCard(mx + mw - 86, py + 23, 32, 32, 8, pk.checked ? "#5865f2" : "#0b0c0e", "#5865f2", 2);
-        if (pk.checked) {
-          ctx.fillStyle = "#fff";
-          ctx.font = "800 19px Inter, sans-serif";
-          ctx.fillText("✓", mx + mw - 77, py + 46);
-        }
+        drawPill(mx + mw - 84, py + 25, 32, 32, 8, pk.checked ? "#5865f2" : "#0b0c0e", "#5865f2",
+          pk.checked ? "✓" : "", { size: 18, lw: 2 }
+        );
       });
 
-      drawCard(mx + 32, my + 440, mw - 64, 58, 12, "#5865f2");
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "700 20px Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("Start Group DM (3 Members)", mx + mw / 2, my + 476);
-      ctx.textAlign = "left";
+      const count = (p > 0.25 ? 1 : 0) + (p > 0.45 ? 1 : 0) + 1;
+      drawPill(mx + 30, my + mh - 78, mw - 60, 52, 12, "#5865f2", null,
+        `Start Group DM (${count} Member${count > 1 ? "s" : ""})`, { size: 18 }
+      );
       ctx.restore();
     }
 
-    // SCENE 4: Real-Time Chat, Typing Indicator, @Mentions & Polls
+    /* =========================================================================
+       SCENE 4: LIVE CHAT SUPERPOWERS (TYPING, @MENTIONS, POLLS, VIP SPOTLIGHT)
+    ========================================================================= */
     function renderScene3(p) {
-      const ui = drawAppShellBase("srv1");
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "800 22px Inter, sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText("# general", ui.mainX + 36, ui.y + 46);
+      const ui = drawAppShellBase("srv1", "Night Owls", "# general");
+      drawPill(ui.x + ui.w - 310, ui.y + 13, 110, 34, 8, "#1e222a", "#353b48", "📌 Pins", { size: 14 });
+      drawPill(ui.x + ui.w - 190, ui.y + 13, 162, 34, 8, "rgba(251,191,36,0.18)", "#fbbf24", "✨ Spotlight ON", {
+        size: 13, color: "#fde68a"
+      });
 
-      // Message 1: VIP Spotlight
-      drawCard(ui.mainX + 28, ui.y + 88, ui.mainW - 56, 118, 12, "rgba(251, 191, 36, 0.09)", "#fbbf24", 2.5);
-      drawAvatar(ui.mainX + 74, ui.y + 146, 26, "#f59e0b", "A", false, true);
-      ctx.fillStyle = "#fbbf24";
-      ctx.font = "800 20px Inter, sans-serif";
-      ctx.fillText("Alex Mercer  ✦ VIP", ui.mainX + 118, ui.y + 128);
-      ctx.fillStyle = "#f2f3f5";
-      ctx.font = "500 19px Inter, sans-serif";
-      ctx.fillText("Hey @miachen! Vote on tonight's tournament map below 👇", ui.mainX + 118, ui.y + 164);
+      // Left Channel List
+      const chs = [
+        { label: "#  general", active: true },
+        { label: "#  announcements", active: false },
+        { label: "#  clips-and-media", active: false },
+        { label: "🔊 Lounge", active: false }
+      ];
+      chs.forEach((c, i) => {
+        const cy = ui.bodyY + 22 + i * 48;
+        drawCard(ui.sbX + 12, cy, ui.sbW - 24, 40, 8, c.active ? "#2b313d" : "transparent");
+        drawText(c.label, ui.sbX + 26, cy + 20, {
+          size: 16, weight: c.active ? "700" : "500", color: c.active ? "#ffffff" : "#a1a7b5", maxWidth: ui.sbW - 52
+        });
+      });
 
-      // Interactive Poll Card
-      const pollPct = Math.round(lerp(42, 78, easeOutCubic(clamp(p * 1.5))));
-      drawCard(ui.mainX + 118, ui.y + 224, 680, 196, 14, "#111317", "#353b48", 2);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "700 19px Inter, sans-serif";
-      ctx.fillText("📊 Tonight's Game Mode?", ui.mainX + 142, ui.y + 260);
+      // 1. VIP Spotlight Message
+      const msg1Y = ui.bodyY + 22;
+      drawCard(ui.mainX + 28, msg1Y, ui.mainW - 56, 108, 14, "rgba(251, 191, 36, 0.09)", "#fbbf24", 2.5);
+      drawAvatar(ui.mainX + 74, msg1Y + 54, 25, "#f59e0b", "A", false, true);
+      drawText("Alex Mercer", ui.mainX + 116, msg1Y + 34, { size: 18, weight: "800", color: "#fbbf24" });
+      drawPill(ui.mainX + 236, msg1Y + 21, 56, 24, 6, "rgba(251,191,36,0.2)", "#fbbf24", "VIP", {
+        size: 12, color: "#fde68a"
+      });
+      drawText("Hey @miachen! Vote on tonight's tournament map below 👇", ui.mainX + 116, msg1Y + 72, {
+        size: 18, weight: "500", color: "#f2f3f5", maxWidth: ui.mainW - 170
+      });
 
-      drawCard(ui.mainX + 142, ui.y + 280, 632, 48, 9, "#0b0c0e", "#5865f2", 2);
-      drawCard(ui.mainX + 142, ui.y + 280, (632 * pollPct) / 100, 48, 9, "rgba(88, 101, 242, 0.32)");
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "600 17px Inter, sans-serif";
-      ctx.fillText(`Ranked Arena ✓                                          ${pollPct}%`, ui.mainX + 160, ui.y + 310);
+      // 2. Interactive Poll Card (Proper Left/Right Text Alignment)
+      const pollY = msg1Y + 126;
+      const pollW = 700;
+      const pollPct = Math.round(lerp(44, 78, easeOutCubic(clamp(p * 1.5))));
+      drawCard(ui.mainX + 116, pollY, pollW, 192, 14, "#111317", "#353b48", 2);
+      drawText("📊 Tonight's Game Mode?", ui.mainX + 140, pollY + 32, { size: 18, weight: "800" });
 
-      drawCard(ui.mainX + 142, ui.y + 342, 632, 48, 9, "#0b0c0e", "#262a34", 1.5);
-      ctx.fillStyle = "#a1a7b5";
-      ctx.fillText(`Custom Scrims                                           ${100 - pollPct}%`, ui.mainX + 160, ui.y + 372);
+      const barX = ui.mainX + 140, barW = pollW - 48;
+      // Option 1
+      drawCard(barX, pollY + 58, barW, 48, 9, "#0b0c0e", "#5865f2", 2);
+      drawCard(barX, pollY + 58, (barW * pollPct) / 100, 48, 9, "rgba(88, 101, 242, 0.34)");
+      drawText("Ranked Arena ✓", barX + 18, pollY + 82, { size: 16, weight: "700", maxWidth: barW - 120 });
+      drawText(`${pollPct}%`, barX + barW - 18, pollY + 82, { size: 16, weight: "800", color: "#a5b4fc", align: "right" });
 
-      // @Mention Autocomplete Popover
-      drawCard(ui.mainX + 36, ui.y + 448, 420, 126, 12, "#111317", "#5865f2", 2);
-      drawCard(ui.mainX + 46, ui.y + 458, 400, 48, 8, "#2b313d");
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "700 17px Inter, sans-serif";
-      ctx.fillText("@miachen   ·   Mia Chen", ui.mainX + 64, ui.y + 488);
-      ctx.fillStyle = "#a1a7b5";
-      ctx.font = "500 17px Inter, sans-serif";
-      ctx.fillText("@everyone   ·   Notify all members", ui.mainX + 64, ui.y + 538);
+      // Option 2
+      drawCard(barX, pollY + 120, barW, 48, 9, "#0b0c0e", "#262a34", 1.5);
+      drawText("Custom Scrims", barX + 18, pollY + 144, { size: 16, weight: "600", color: "#a1a7b5", maxWidth: barW - 120 });
+      drawText(`${100 - pollPct}%`, barX + barW - 18, pollY + 144, { size: 16, weight: "700", color: "#a1a7b5", align: "right" });
 
-      // Animated Live Typing Indicator
-      const dotY = ui.y + 608;
+      // 3. @Mention Autocomplete Docked Directly Above Composer
+      const compY = ui.bodyY + ui.bodyH - 84;
+      const mentionY = compY - 166;
+      drawCard(ui.mainX + 28, mentionY, 470, 122, 12, "#111317", "#5865f2", 2);
+      drawCard(ui.mainX + 38, mentionY + 10, 450, 48, 8, "#2b313d");
+      drawText("@miachen", ui.mainX + 54, mentionY + 34, { size: 16, weight: "800" });
+      drawText("Mia Chen", ui.mainX + 472, mentionY + 34, { size: 14, weight: "500", color: "#a1a7b5", align: "right" });
+
+      drawText("@everyone", ui.mainX + 54, mentionY + 88, { size: 16, weight: "600", color: "#a1a7b5" });
+      drawText("Notify all members", ui.mainX + 472, mentionY + 88, { size: 14, weight: "500", color: "#6e7585", align: "right" });
+
+      // 4. Animated Live Typing Indicator
+      const typY = compY - 22;
       for (let d = 0; d < 3; d++) {
-        const bounce = Math.sin(p * 26 - d * 1.1) * 5;
+        const bounce = Math.sin(p * 26 - d * 1.1) * 4.5;
         ctx.beginPath();
-        ctx.arc(ui.mainX + 48 + d * 16, dotY + bounce, 5, 0, Math.PI * 2);
+        ctx.arc(ui.mainX + 42 + d * 15, typY + bounce, 4.5, 0, Math.PI * 2);
         ctx.fillStyle = "#5865f2";
         ctx.fill();
       }
-      ctx.fillStyle = "#a1a7b5";
-      ctx.font = "600 17px Inter, sans-serif";
-      ctx.fillText("Mia Chen is typing...", ui.mainX + 102, dotY + 6);
+      drawText("Mia Chen is typing...", ui.mainX + 92, typY + 1, { size: 15, weight: "600", color: "#a1a7b5" });
 
-      // Composer Bar
-      drawCard(ui.mainX + 32, ui.y + 634, ui.mainW - 64, 64, 14, "#111317", "#353b48", 2);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "500 19px Inter, sans-serif";
-      ctx.fillText("Message #general   ·   /shrug  /roll  /coinflip", ui.mainX + 60, ui.y + 672);
+      // 5. Bottom Composer Bar
+      drawCard(ui.mainX + 28, compY, ui.mainW - 56, 60, 14, "#111317", "#353b48", 2);
+      drawText("📎  📊   Message #general · /shrug  /roll  /coinflip", ui.mainX + 52, compY + 30, {
+        size: 17, weight: "500", color: "#d8dee9", maxWidth: ui.mainW - 220
+      });
+      drawPill(ui.mainX + ui.mainW - 134, compY + 10, 88, 40, 9, "#5865f2", null, "Send", { size: 15 });
     }
 
-    // SCENE 5: Voice Channels & Soundboard
+    /* =========================================================================
+       SCENE 5: VOICE CHANNELS & LIVE SOUNDBOARD
+    ========================================================================= */
     function renderScene4(p) {
-      const ui = drawAppShellBase("srv1");
-      ctx.fillStyle = "#23a55a";
-      ctx.font = "800 22px Inter, sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText("🔊 Lounge — Voice Connected", ui.mainX + 40, ui.y + 48);
+      const ui = drawAppShellBase("srv1", "Night Owls", "🔊 Lounge — Voice Connected");
+
+      // Sidebar Voice Occupants + Voice Connected Dock
+      drawText("#  general", ui.sbX + 24, ui.bodyY + 28, { size: 16, weight: "500", color: "#a1a7b5" });
+      drawCard(ui.sbX + 12, ui.bodyY + 56, ui.sbW - 24, 42, 8, "#2b313d");
+      drawText("🔊 Lounge", ui.sbX + 24, ui.bodyY + 77, { size: 16, weight: "700" });
 
       const speakers = [
         { name: "Alex Mercer", speaking: true, color: "#5865f2" },
@@ -840,175 +959,240 @@
         { name: "Jordan Kim", speaking: false, color: "#10b981" }
       ];
       speakers.forEach((sp, i) => {
-        const cx = ui.mainX + 64 + i * 350;
-        const cy = ui.y + 96;
-        drawCard(cx, cy, 320, 290, 18, "#111317", sp.speaking ? "#23a55a" : "#262a34", sp.speaking ? 3.5 : 2);
-        drawAvatar(cx + 160, cy + 120, 54, sp.color, sp.name[0], sp.speaking, i === 0);
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "700 20px Inter, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(sp.name, cx + 160, cy + 215);
-        ctx.fillStyle = sp.speaking ? "#4ade80" : "#6e7585";
-        ctx.font = "600 15px Inter, sans-serif";
-        ctx.fillText(sp.speaking ? "● Speaking..." : "Connected", cx + 160, cy + 245);
-        ctx.textAlign = "left";
+        const sy = ui.bodyY + 122 + i * 38;
+        drawAvatar(ui.sbX + 48, sy, 12, sp.color, sp.name[0], sp.speaking);
+        drawText(sp.name, ui.sbX + 70, sy, { size: 14, weight: "600", color: sp.speaking ? "#ffffff" : "#a1a7b5", maxWidth: 190 });
       });
 
-      // Soundboard Dock
-      drawCard(ui.mainX + 180, ui.y + 430, 760, 220, 18, "#111317", "#5865f2", 2.5);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "800 21px Inter, sans-serif";
-      ctx.fillText("🎛️ Live Voice Soundboard", ui.mainX + 214, ui.y + 474);
+      // Voice Connected Dock above User Bar
+      const dockY = ui.y + ui.h - 178;
+      drawCard(ui.sbX + 10, dockY, ui.sbW - 20, 102, 12, "#171a20", "#23a55a", 1.5);
+      drawText("● Voice Connected", ui.sbX + 24, dockY + 24, { size: 14, weight: "800", color: "#23a55a" });
+      drawText("Lounge · Night Owls", ui.sbX + 24, dockY + 44, { size: 12, weight: "500", color: "#a1a7b5" });
+      drawPill(ui.sbX + 22, dockY + 60, 124, 30, 7, "#242933", "#353b48", "🎙️ Mute", { size: 13 });
+      drawPill(ui.sbX + 154, dockY + 60, 124, 30, 7, "#242933", "#353b48", "🎧 Deafen", { size: 13 });
+
+      // 3 Speaker Cards centered in Main Stage
+      const cw = 356, ch = 310, gap = 32;
+      const startX = ui.mainX + (ui.mainW - (cw * 3 + gap * 2)) / 2;
+      const cardY = ui.bodyY + 34;
+
+      speakers.forEach((sp, i) => {
+        const cx = startX + i * (cw + gap);
+        drawCard(cx, cardY, cw, ch, 18, "#111317", sp.speaking ? "#23a55a" : "#262a34", sp.speaking ? 3.5 : 2);
+        drawAvatar(cx + cw / 2, cardY + 114, 52, sp.color, sp.name[0], sp.speaking, i === 0);
+        drawText(sp.name, cx + cw / 2, cardY + 206, { size: 20, weight: "800", align: "center", maxWidth: cw - 36 });
+        drawText(sp.speaking ? "● Speaking..." : "Connected", cx + cw / 2, cardY + 236, {
+          size: 15, weight: "600", color: sp.speaking ? "#4ade80" : "#6e7585", align: "center"
+        });
+
+        // Mini Equalizer Bars
+        for (let b = 0; b < 7; b++) {
+          const bh = sp.speaking ? 6 + Math.abs(Math.sin(p * 22 + b + i)) * 22 : 5;
+          ctx.fillStyle = sp.speaking ? "#23a55a" : "#262a34";
+          ctx.fillRect(cx + cw / 2 - 46 + b * 14, cardY + 286 - bh, 8, bh);
+        }
+      });
+
+      // Soundboard Panel
+      const sbPanelW = 880, sbPanelH = 260;
+      const sbPanelX = ui.mainX + (ui.mainW - sbPanelW) / 2;
+      const sbPanelY = cardY + ch + 36;
+      drawCard(sbPanelX, sbPanelY, sbPanelW, sbPanelH, 18, "#111317", "#5865f2", 2.5);
+      drawText("🎛️ Live Voice Soundboard", sbPanelX + 32, sbPanelY + 38, { size: 21, weight: "800" });
+
+      const hit = p > 0.32 && p < 0.72;
+      if (hit) {
+        drawPill(sbPanelX + sbPanelW - 260, sbPanelY + 20, 228, 34, 9, "rgba(88,101,242,0.22)", "#5865f2", "🔊 Playing: Airhorn!", {
+          size: 14, color: "#a5b4fc"
+        });
+      }
 
       const clips = ["📯 Airhorn", "🔔 Bell", "🏆 Victory", "🥁 Ba-Dum", "⚡ Laser", "🎉 Pop"];
+      const btnW = 258, btnH = 56, btnGapX = 21, btnGapY = 18;
       clips.forEach((cl, idx) => {
         const col = idx % 3, row = Math.floor(idx / 3);
-        const bx = ui.mainX + 214 + col * 234;
-        const by = ui.y + 500 + row * 64;
-        const hit = idx === 0 && p > 0.35 && p < 0.7;
-        drawCard(bx, by, 216, 48, 10, hit ? "#5865f2" : "#1e222a", hit ? "#ffffff" : "#353b48", 2);
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "700 17px Inter, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(cl, bx + 108, by + 30);
-        ctx.textAlign = "left";
+        const bx = sbPanelX + 32 + col * (btnW + btnGapX);
+        const by = sbPanelY + 78 + row * (btnH + btnGapY);
+        const active = idx === 0 && hit;
+        drawPill(bx, by, btnW, btnH, 11, active ? "#5865f2" : "#1e222a", active ? "#ffffff" : "#353b48", cl, {
+          size: 18, lw: 2
+        });
       });
     }
 
-    // SCENE 6: Social Feed & Watch Hub
+    /* =========================================================================
+       SCENE 6: SOCIAL FEED & WATCH HUB
+    ========================================================================= */
     function renderScene5(p) {
-      const ui = drawAppShellBase("watch");
+      const ui = drawAppShellBase("watch", "OmniHub", "📰 Social Feed & 🎬 Watch Hub");
+
+      const pad = 32, gap = 28;
+      const colW = (ui.mainW - pad * 2 - gap) / 2;
+      const colH = ui.bodyH - pad * 2;
+      const leftX = ui.mainX + pad;
+      const rightX = leftX + colW + gap;
+      const topY = ui.bodyY + pad;
+
       // Left: Social Feed Card
-      drawCard(ui.mainX + 36, ui.y + 48, 510, 650, 16, "#111317", "#262a34", 2);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "800 22px Inter, sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText("📰 Social Feed", ui.mainX + 62, ui.y + 92);
+      drawCard(leftX, topY, colW, colH, 16, "#111317", "#262a34", 2);
+      drawText("📰 Social Feed", leftX + 26, topY + 34, { size: 21, weight: "800" });
 
-      drawAvatar(ui.mainX + 86, ui.y + 152, 24, "#ec4899", "M");
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "700 18px Inter, sans-serif";
-      ctx.fillText("Mia Chen · 2m ago", ui.mainX + 124, ui.y + 158);
-      ctx.fillStyle = "#d8dee9";
-      ctx.font = "500 17px Inter, sans-serif";
-      ctx.fillText("Just uploaded our championship highlights", ui.mainX + 62, ui.y + 206);
-      ctx.fillText("to Watch Hub! Drop a heart below ❤️", ui.mainX + 62, ui.y + 232);
+      drawAvatar(leftX + 50, topY + 90, 22, "#ec4899", "M");
+      drawText("Mia Chen", leftX + 86, topY + 81, { size: 17, weight: "700", maxWidth: colW - 120 });
+      drawText("2 minutes ago · Public Post", leftX + 86, topY + 102, { size: 13, weight: "500", color: "#a1a7b5" });
 
-      drawCard(ui.mainX + 62, ui.y + 260, 458, 280, 12, "#1e222a", "#353b48", 1.5);
-      const grad = ctx.createLinearGradient(ui.mainX + 62, ui.y + 260, ui.mainX + 520, ui.y + 540);
+      drawWrappedText("Just uploaded our championship highlights to Watch Hub! Drop a heart below or message me to squad up.", leftX + 26, topY + 132, colW - 52, 24, {
+        size: 16, color: "#f2f3f5", maxLines: 3
+      });
+
+      const mediaY = topY + 220, mediaH = 310;
+      const grad = ctx.createLinearGradient(leftX + 26, mediaY, leftX + colW - 26, mediaY + mediaH);
       grad.addColorStop(0, "#312e81");
       grad.addColorStop(1, "#be185d");
-      drawCard(ui.mainX + 62, ui.y + 260, 458, 280, 12, grad);
+      drawCard(leftX + 26, mediaY, colW - 52, mediaH, 14, grad, "#353b48", 1.5);
+      drawPill(leftX + colW / 2 - 36, mediaY + mediaH / 2 - 36, 72, 72, 36, "rgba(11,12,14,0.72)", "#ffffff", "▶", {
+        size: 26, lw: 2
+      });
 
       const likes = Math.round(lerp(128, 256, easeOutCubic(p)));
-      drawCard(ui.mainX + 62, ui.y + 566, 170, 46, 10, "rgba(229, 72, 77, 0.2)", "#e5484d", 2);
-      ctx.fillStyle = "#fda4af";
-      ctx.font = "700 18px Inter, sans-serif";
-      ctx.fillText(`❤️  ${likes} Likes`, ui.mainX + 84, ui.y + 595);
+      drawPill(leftX + 26, topY + colH - 68, 166, 44, 10, "rgba(229, 72, 77, 0.2)", "#e5484d", `❤️  ${likes} Likes`, {
+        size: 16, color: "#fda4af"
+      });
+      drawPill(leftX + 206, topY + colH - 68, 156, 44, 10, "#1e222a", "#353b48", "💬 Message", {
+        size: 16, color: "#d8dee9"
+      });
 
       // Right: Watch Hub Theater Player
-      drawCard(ui.mainX + 574, ui.y + 48, 560, 650, 16, "#111317", "#5865f2", 2.5);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "800 22px Inter, sans-serif";
-      ctx.fillText("🎬 Watch Hub", ui.mainX + 602, ui.y + 92);
+      drawCard(rightX, topY, colW, colH, 16, "#111317", "#5865f2", 2.5);
+      drawText("🎬 Watch Hub", rightX + 26, topY + 34, { size: 21, weight: "800" });
+      drawPill(rightX + colW - 134, topY + 18, 108, 32, 8, "rgba(88,101,242,0.2)", "#5865f2", "4K 60FPS", {
+        size: 13, color: "#a5b4fc"
+      });
 
-      drawCard(ui.mainX + 602, ui.y + 122, 504, 310, 14, "#050608", "#353b48", 2);
-      // Animated audio/video visualizer bars inside player
-      for (let b = 0; b < 18; b++) {
-        const bh = 30 + Math.abs(Math.sin(p * 16 + b * 0.6)) * 150;
+      const vidX = rightX + 26, vidY = topY + 72, vidW = colW - 52, vidH = 310;
+      drawCard(vidX, vidY, vidW, vidH, 14, "#050608", "#353b48", 2);
+
+      // Animated Spectrum Bars inside Video Screen
+      const barCount = 16;
+      const totalBarsW = barCount * 24 - 10;
+      const barsStartX = vidX + (vidW - totalBarsW) / 2;
+      for (let b = 0; b < barCount; b++) {
+        const bh = 28 + Math.abs(Math.sin(p * 16 + b * 0.65)) * 165;
         ctx.fillStyle = b % 2 === 0 ? "#5865f2" : "#38bdf8";
-        ctx.fillRect(ui.mainX + 640 + b * 24, ui.y + 380 - bh, 14, bh);
+        ctx.fillRect(barsStartX + b * 24, vidY + vidH - 56 - bh, 14, bh);
       }
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "800 22px Inter, sans-serif";
-      ctx.fillText("OmniHub Finals — 4K60 Official Stream", ui.mainX + 602, ui.y + 474);
-      ctx.fillStyle = "#a1a7b5";
-      ctx.font = "500 16px Inter, sans-serif";
-      ctx.fillText("14.2K views · Public Creator Video", ui.mainX + 602, ui.y + 504);
-    }
 
-    // SCENE 7: OmniCoins, Cosmetics & Permanent VIP
-    function renderScene6(p) {
-      const ui = drawAppShellBase("shop");
-      ctx.fillStyle = "#fbbf24";
-      ctx.font = "800 26px Inter, sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText("🛍️ OmniHub Cosmetics & VIP Shop      🪙 28,500", ui.mainX + 40, ui.y + 54);
+      // Video Player Scrubber Bar
+      drawCard(vidX + 18, vidY + vidH - 36, vidW - 36, 8, 4, "#262a34");
+      drawCard(vidX + 18, vidY + vidH - 36, (vidW - 36) * clamp(0.25 + p * 0.65), 8, 4, "#5865f2");
 
-      // Equipped Preview Card
-      drawCard(ui.mainX + 40, ui.y + 94, 420, 560, 18, "#14120e", "#fbbf24", 3);
-      drawAvatar(ui.mainX + 250, ui.y + 250, 74, "#5865f2", "A", false, true);
-      ctx.fillStyle = "#fbbf24";
-      ctx.font = "800 28px Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("Alex Mercer  👑", ui.mainX + 250, ui.y + 380);
-      drawCard(ui.mainX + 125, ui.y + 404, 250, 38, 10, "rgba(251, 191, 36, 0.2)", "#fbbf24", 1.5);
-      ctx.fillStyle = "#fef08a";
-      ctx.font = "700 16px Inter, sans-serif";
-      ctx.fillText("✦ PERMANENT VIP UNLOCKED", ui.mainX + 250, ui.y + 429);
-      ctx.fillStyle = "#a1a7b5";
-      ctx.font = "500 16px Inter, sans-serif";
-      ctx.fillText("2× OmniCoins · 15% Discount · Spotlight", ui.mainX + 250, ui.y + 485);
-      ctx.textAlign = "left";
-
-      // Cosmetics Grid
-      const items = [
-        { icon: "🌈", name: "Prism Spectrum Ring", rar: "LEGENDARY", price: "15,000 🪙" },
-        { icon: "👑", name: "Imperial Gold Nameplate", rar: "MYTHIC VIP", price: "32,000 🪙" },
-        { icon: "🌠", name: "Cosmic Rift Banner", rar: "MYTHIC VIP", price: "24,000 🪙" },
-        { icon: "🐉", name: "Dragon Emperor Halo", rar: "MYTHIC", price: "32,000 🪙" }
-      ];
-      items.forEach((it, idx) => {
-        const col = idx % 2, row = Math.floor(idx / 2);
-        const ix = ui.mainX + 492 + col * 320;
-        const iy = ui.y + 94 + row * 288;
-        drawCard(ix, iy, 298, 266, 16, "#111317", idx === 0 ? "#fbbf24" : "#262a34", 2);
-        ctx.font = "44px Inter, sans-serif";
-        ctx.fillText(it.icon, ix + 24, iy + 64);
-        ctx.fillStyle = "#fbbf24";
-        ctx.font = "700 13px Inter, sans-serif";
-        ctx.fillText(it.rar, ix + 24, iy + 104);
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "700 19px Inter, sans-serif";
-        ctx.fillText(it.name, ix + 24, iy + 136);
-        drawCard(ix + 24, iy + 194, 250, 44, 10, idx === 0 ? "#23a55a" : "#242933");
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "700 16px Inter, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(idx === 0 ? "Equipped ✓" : it.price, ix + 149, iy + 222);
-        ctx.textAlign = "left";
+      drawText("OmniHub Finals — Official Stream", rightX + 26, vidY + vidH + 34, {
+        size: 21, weight: "800", maxWidth: colW - 52
+      });
+      drawText("14.2K views · Public Creator Video", rightX + 26, vidY + vidH + 66, {
+        size: 15, weight: "600", color: "#a1a7b5", maxWidth: colW - 52
+      });
+      drawWrappedText("Watch full-resolution creator uploads or YouTube embeds seamlessly without leaving your community.", rightX + 26, vidY + vidH + 96, colW - 52, 23, {
+        size: 15, maxLines: 3
       });
     }
 
-    // SCENE 8: Cross-OS PWA Finale & Logo Lockup
+    /* =========================================================================
+       SCENE 7: OMNICOINS, COSMETICS & PERMANENT VIP
+    ========================================================================= */
+    function renderScene6(p) {
+      const ui = drawAppShellBase("shop", "OmniHub Shop", "🛍️ OmniHub Cosmetics & VIP Shop");
+      drawPill(ui.x + ui.w - 220, ui.y + 12, 192, 36, 10, "rgba(251, 191, 36, 0.16)", "#fbbf24", "🪙 28,500 Coins", {
+        size: 16, color: "#fbbf24"
+      });
+
+      const pad = 32, gap = 26;
+      const leftX = ui.mainX + pad, topY = ui.bodyY + pad;
+      const leftW = 390, cardH = ui.bodyH - pad * 2;
+
+      // Equipped Preview Card
+      drawCard(leftX, topY, leftW, cardH, 18, "#14120e", "#fbbf24", 3);
+      drawPill(leftX + 24, topY + 22, 152, 30, 8, "rgba(251,191,36,0.18)", "#fbbf24", "LIVE PREVIEW", {
+        size: 13, color: "#fde68a"
+      });
+      drawAvatar(leftX + leftW / 2, topY + 185, 72, "#5865f2", "A", false, true);
+      drawText("Alex Mercer 👑", leftX + leftW / 2, topY + 305, {
+        size: 26, weight: "800", color: "#fbbf24", align: "center", maxWidth: leftW - 36
+      });
+      drawPill(leftX + 55, topY + 334, leftW - 110, 38, 10, "rgba(251, 191, 36, 0.2)", "#fbbf24", "✦ PERMANENT VIP", {
+        size: 15, color: "#fef08a"
+      });
+
+      const perks = [
+        "✓ 2× OmniCoins on every message",
+        "✓ 15% Shop discount on all items",
+        "✓ Weekly +500 🪙 VIP Treasury",
+        "✓ Gold Chat Spotlight toggle"
+      ];
+      perks.forEach((pk, i) => {
+        drawText(pk, leftX + 34, topY + 414 + i * 36, {
+          size: 15, weight: "600", color: "#d8dee9", maxWidth: leftW - 68
+        });
+      });
+
+      // Right 2x2 Cosmetics Grid
+      const gridX = leftX + leftW + gap;
+      const gridW = ui.mainW - pad * 2 - leftW - gap;
+      const itemW = (gridW - 24) / 2;
+      const itemH = (cardH - 24) / 2;
+
+      const items = [
+        { icon: "🌈", name: "Prism Spectrum Ring", rar: "LEGENDARY", price: "Equipped ✓", eq: true },
+        { icon: "👑", name: "Imperial Nameplate", rar: "MYTHIC VIP", price: "32,000 🪙", eq: false },
+        { icon: "🌠", name: "Cosmic Rift Banner", rar: "MYTHIC VIP", price: "24,000 🪙", eq: false },
+        { icon: "🐉", name: "Dragon Emperor Halo", rar: "MYTHIC", price: "32,000 🪙", eq: false }
+      ];
+
+      items.forEach((it, idx) => {
+        const col = idx % 2, row = Math.floor(idx / 2);
+        const ix = gridX + col * (itemW + 24);
+        const iy = topY + row * (itemH + 24);
+        drawCard(ix, iy, itemW, itemH, 16, "#111317", it.eq ? "#fbbf24" : "#262a34", 2);
+        drawText(it.icon, ix + 24, iy + 46, { size: 40 });
+        drawText(it.rar, ix + 24, iy + 92, { size: 13, weight: "800", color: "#fbbf24" });
+        drawText(it.name, ix + 24, iy + 124, { size: 20, weight: "800", maxWidth: itemW - 48 });
+
+        drawPill(ix + 24, iy + itemH - 64, itemW - 48, 44, 10, it.eq ? "#23a55a" : "#242933",
+          it.eq ? null : "#353b48", it.price, { size: 16, color: it.eq ? "#ffffff" : "#fbbf24" }
+        );
+      });
+    }
+
+    /* =========================================================================
+       SCENE 8: CROSS-OS PWA FINALE & LOGO LOCKUP
+    ========================================================================= */
     function renderScene7(p) {
       const pop = easeOutBack(clamp(p * 2.2));
       ctx.save();
-      ctx.translate(W / 2, H / 2 - 70);
+      ctx.translate(W / 2, H / 2 - 64);
       ctx.scale(pop, pop);
 
-      drawCard(-86, -240, 172, 172, 42, "#5865f2", "#a5b4fc", 4);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "800 100px Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("O", 0, -150);
+      drawCard(-86, -250, 172, 172, 42, "#5865f2", "#a5b4fc", 4);
+      drawText("O", 0, -160, { size: 102, weight: "800", align: "center" });
 
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "800 72px Inter, sans-serif";
-      ctx.fillText("OmniHub", 0, -12);
-
-      ctx.fillStyle = "#a1a7b5";
-      ctx.font = "600 28px Inter, sans-serif";
-      ctx.fillText("Servers · Open DMs · Voice · Social Feed · Watch Hub", 0, 52);
+      drawText("OmniHub", 0, -14, { size: 74, weight: "800", align: "center" });
+      drawText("Servers · Open DMs · Voice · Social Feed · Watch Hub", 0, 50, {
+        size: 26, weight: "600", color: "#a1a7b5", align: "center"
+      });
 
       const osBadges = ["🌐 Web App", "🪟 Windows", "🍎 macOS", "📱 iOS & iPadOS", "🤖 Android"];
+      const badgeW = 208, badgeGap = 18;
+      const totalW = osBadges.length * badgeW + (osBadges.length - 1) * badgeGap;
+      const startX = -totalW / 2;
+
       osBadges.forEach((os, i) => {
-        const bx = -540 + i * 222;
-        drawCard(bx, 110, 204, 48, 12, "#171a20", "#353b48", 2);
-        ctx.fillStyle = "#f2f3f5";
-        ctx.font = "700 17px Inter, sans-serif";
-        ctx.fillText(os, bx + 102, 136);
+        const bx = startX + i * (badgeW + badgeGap);
+        drawPill(bx, 108, badgeW, 48, 12, "#171a20", "#353b48", os, { size: 17, lw: 2 });
+      });
+
+      drawPill(-220, 184, 440, 46, 23, "rgba(88, 101, 242, 0.22)", "#5865f2", "Free & Installable on Every Device", {
+        size: 18, color: "#c7d2fe", lw: 2
       });
       ctx.restore();
     }
@@ -1085,7 +1269,7 @@
       requestAnimationFrame(tickLoop);
     }
 
-    function stopPlayback(finished = false) {
+    function stopPlayback() {
       state.playing = false;
       stopMusicLoop();
       document.getElementById("play-btn").textContent = "▶ Play Preview";
@@ -1096,7 +1280,7 @@
 
     function startVideoExport() {
       if (state.recording) {
-        stopPlayback(false);
+        stopPlayback();
         return;
       }
       ensureAudioEngine();
@@ -1173,7 +1357,7 @@
     });
 
     document.getElementById("duration-select").onchange = (e) => {
-      if (state.playing) stopPlayback(false);
+      if (state.playing) stopPlayback();
       state.duration = Number(e.target.value);
       state.elapsed = 0;
       state.lastSceneIdx = -1;
@@ -1181,7 +1365,7 @@
     };
 
     document.getElementById("play-btn").onclick = () => {
-      if (state.playing) stopPlayback(false);
+      if (state.playing) stopPlayback();
       else startPlayback();
     };
 
@@ -1196,7 +1380,6 @@
       renderFrame();
     };
 
-    // Initial frame render
     renderFrame();
   </script>
 </body>
