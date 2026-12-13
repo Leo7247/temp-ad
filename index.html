@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniHub — Commercial Video Generator</title>
+  <style>
+    :root {
+      --bg-0: #0b0c0e;
+      --bg-1: #111317;
+      --bg-2: #171a20;
+      --border: #262a34;
+      --accent: #5865f2;
+      --accent-hover: #4752c4;
+      --success: #23a55a;
+      --danger: #e5484d;
+      --gold: #fbbf24;
+      --text-1: #f2f3f5;
+      --text-2: #a1a7b5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-0);
+      color: var(--text-1);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 36px;
+    }
+    .studio-wrap {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-2);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    select, button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    select {
+      background: var(--bg-2);
+      color: var(--text-1);
+    }
+    .btn-secondary {
+      background: var(--bg-2);
+      color: var(--text-1);
+    }
+    .btn-secondary:hover { background: #222630; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-record {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+    .btn-record.recording {
+      background: var(--danger);
+      border-color: var(--danger);
+      animation: pulse 1.2s infinite;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
+    .stage-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #050608;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .timeline-card {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .timeline-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-2);
+    }
+    .timeline-meta strong { color: var(--text-1); }
+    .scrub-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .scrub-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #38bdf8, var(--gold));
+      transition: width 0.05s linear;
+    }
+    .scene-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .scene-pill {
+      padding: 5px 10px;
+      font-size: 11px;
+      border-radius: 6px;
+      background: var(--bg-2);
+      color: var(--text-2);
+      border: 1px solid var(--border);
+    }
+    .scene-pill.active {
+      background: rgba(88, 101, 242, 0.2);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .download-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(35, 165, 90, 0.14);
+      border: 1px solid rgba(35, 165, 90, 0.45);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13px;
+    }
+    .download-banner.show { display: flex; }
+    .download-banner a {
+      background: var(--success);
+      color: #fff;
+      text-decoration: none;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-badge">O</div>
+        <div>
+          <h1>OmniHub Commercial Video Renderer (1080p)</h1>
+          <p>Real-time Canvas motion graphics + synthesized Web Audio soundtrack + direct browser video export</p>
+        </div>
+      </div>
+      <div class="controls">
+        <select id="duration-select" title="Commercial Length">
+          <option value="60">60s Flagship Commercial</option>
+          <option value="32">32s Fast Promo Cut</option>
+        </select>
+        <button id="play-btn" class="btn-primary">▶ Play Preview</button>
+        <button id="record-btn" class="btn-record">⏺ Render & Download Video</button>
+      </div>
+    </div>
+
+    <div id="download-banner" class="download-banner">
+      <span id="download-status">✅ Video rendered and ready!</span>
+      <a id="download-link" href="#" download="OmniHub-Commercial.webm">⬇ Save Video File</a>
+    </div>
+
+    <div class="stage-frame">
+      <canvas id="stage" width="1920" height="1080"></canvas>
+    </div>
+
+    <div class="timeline-card">
+      <div class="timeline-meta">
+        <span>Active Scene: <strong id="scene-label">1. The Hook — One Hub</strong></span>
+        <span id="time-label">00:00.0 / 01:00.0</span>
+      </div>
+      <div id="scrub-track" class="scrub-track">
+        <div id="scrub-fill" class="scrub-fill"></div>
+      </div>
+      <div id="scene-pills" class="scene-pills"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       POLYFILL & CANVAS SETUP (1920x1080 Full HD)
+    ========================================================================= */
+    if (!CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+        if (w < 2 * r) r = w / 2;
+        if (h < 2 * r) r = h / 2;
+        this.beginPath();
+        this.moveTo(x + r, y);
+        this.arcTo(x + w, y, x + w, y + h, r);
+        this.arcTo(x + w, y + h, x, y + h, r);
+        this.arcTo(x, y + h, x, y, r);
+        this.arcTo(x, y, x + w, y, r);
+        this.closePath();
+        return this;
+      };
+    }
+
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d");
+    const W = 1920;
+    const H = 1080;
+
+    const SCENES = [
+      { id: 0, name: "1. The Hook", title: "Too many tabs. One solution.", sub: "Replace five scattered apps with one unified hub." },
+      { id: 1, name: "2. Servers & Discovery", title: "Servers built for every community.", sub: "Explore public Gaming, Tech, Music & Art communities." },
+      { id: 2, name: "3. Open DMs & Groups", title: "Message anyone. No friend request required.", sub: "Start instant 1-on-1 or Group DMs with built-in privacy." },
+      { id: 3, name: "4. Live Chat Superpowers", title: "Real-time chat with superpowers.", sub: "Live typing dots, @mentions, slash commands, polls & VIP Spotlight." },
+      { id: 4, name: "5. Voice & Soundboard", title: "Crystal-clear voice & soundboard.", sub: "One-click voice rooms with Airhorn, Victory & live speaking rings." },
+      { id: 5, name: "6. Feed & Watch Hub", title: "Post. Stream. Watch together.", sub: "Share updates on the Social Feed & stream videos in Watch Hub." },
+      { id: 6, name: "7. OmniCoins & VIP", title: "Earn OmniCoins. Flex your style.", sub: "Unlock animated avatar rings, gold nameplates & Permanent VIP." },
+      { id: 7, name: "8. Cross-OS Finale", title: "OmniHub — Your world, connected.", sub: "Installable on Desktop, iOS, iPadOS & Android with live alerts." }
+    ];
+
+    const state = {
+      duration: 60,
+      elapsed: 0,
+      playing: false,
+      recording: false,
+      lastFrameTs: 0,
+      lastSceneIdx: -1,
+      audioCtx: null,
+      audioDest: null,
+      musicTimer: null,
+      beatStep: 0,
+      recorder: null,
+      recordedChunks: []
+    };
+
+    /* =========================================================================
+       MATH & EASING HELPERS
+    ========================================================================= */
+    const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t), 3);
+    const easeInOutQuart = (t) => {
+      t = clamp(t);
+      return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
+    };
+    const easeOutBack = (t) => {
+      t = clamp(t);
+      const c1 = 1.70158, c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    };
+
+    function drawCard(x, y, w, h, r, fill, stroke = null, lw = 2) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.stroke(); }
+    }
+
+    function drawAvatar(cx, cy, radius, color, letter, speaking = false, prism = false) {
+      if (speaking) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius + 9, 0, Math.PI * 2);
+        ctx.strokeStyle = "#23a55a";
+        ctx.lineWidth = 5;
+        ctx.stroke();
+      }
+      if (prism) {
+        const grad = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
+        grad.addColorStop(0, "#5865f2");
+        grad.addColorStop(0.35, "#ec4899");
+        grad.addColorStop(0.7, "#fbbf24");
+        grad.addColorStop(1, "#10b981");
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius + 8, 0, Math.PI * 2);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 6;
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `700 ${Math.round(radius * 0.9)}px Inter, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(letter, cx, cy + 2);
+    }
+
+    function drawCursor(x, y, clicking = false) {
+      if (clicking) {
+        ctx.beginPath();
+        ctx.arc(x, y, 26, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(88, 101, 242, 0.75)";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      }
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, 32);
+      ctx.lineTo(9, 24);
+      ctx.lineTo(16, 38);
+      ctx.lineTo(22, 35);
+      ctx.lineTo(15, 21);
+      ctx.lineTo(26, 21);
+      ctx.closePath();
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#0b0c0e";
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /* =========================================================================
+       WEB AUDIO SYNTHESIZER (SOUNDTRACK + UI SFX RECORDED INTO VIDEO)
+    ========================================================================= */
+    function ensureAudioEngine() {
+      if (!state.audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        state.audioCtx = new AC();
+        state.audioDest = state.audioCtx.createMediaStreamDestination();
+      }
+      if (state.audioCtx.state === "suspended") {
+        state.audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, startOffset, dur, type = "sine", gainVal = 0.08, endFreq = null) {
+      if (!state.audioCtx) return;
+      const ac = state.audioCtx;
+      const now = ac.currentTime + startOffset;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      if (state.audioDest) gain.connect(state.audioDest);
+
+      osc.start(now);
+      osc.stop(now + dur + 0.03);
+    }
+
+    function playSceneSfx(sceneIdx) {
+      if (sceneIdx === 0) {
+        playTone(110, 0.05, 0.5, "sawtooth", 0.09, 55);
+      } else if (sceneIdx === 2) {
+        playTone(587.33, 0.05, 0.22, "sine", 0.08);
+        playTone(880, 0.14, 0.28, "sine", 0.08);
+      } else if (sceneIdx === 4) {
+        // Soundboard Airhorn + Victory chord
+        playTone(440, 0.1, 0.16, "sawtooth", 0.06);
+        playTone(554, 0.1, 0.16, "sawtooth", 0.05);
+        playTone(440, 0.3, 0.38, "sawtooth", 0.07);
+      } else if (sceneIdx === 6) {
+        // Coin shimmer
+        [987.77, 1318.5, 1567.98].forEach((f, i) => playTone(f, i * 0.07, 0.28, "triangle", 0.07));
+      } else if (sceneIdx === 7) {
+        // Signature two-note OmniHub chime
+        playTone(587.33, 0.15, 0.35, "sine", 0.1);
+        playTone(880, 0.28, 0.55, "sine", 0.1);
+      } else {
+        playTone(520, 0.02, 0.12, "triangle", 0.05, 760);
+      }
+    }
+
+    function startMusicLoop() {
+      stopMusicLoop();
+      ensureAudioEngine();
+      const bassNotes = [110, 110, 130.81, 146.83, 98, 98, 130.81, 146.83];
+      const arpNotes = [440, 523.25, 659.25, 587.33, 392, 493.88, 587.33, 659.25];
+      state.beatStep = 0;
+
+      const tick = () => {
+        if (!state.playing) return;
+        const step = state.beatStep % 8;
+        playTone(bassNotes[step], 0, 0.24, "triangle", 0.055);
+        playTone(arpNotes[step], 0.12, 0.2, "sine", 0.032);
+        state.beatStep++;
+      };
+      tick();
+      state.musicTimer = setInterval(tick, 260);
+    }
+
+    function stopMusicLoop() {
+      if (state.musicTimer) {
+        clearInterval(state.musicTimer);
+        state.musicTimer = null;
+      }
+    }
+
+    /* =========================================================================
+       SCENE RENDERERS (1920x1080 MOTION GRAPHICS)
+    ========================================================================= */
+    function drawBackgroundGrid(tGlobal) {
+      ctx.fillStyle = "#0b0c0e";
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle animated radial indigo glow
+      const glow = ctx.createRadialGradient(W * 0.5, H * 0.45, 60, W * 0.5, H * 0.45, 860);
+      glow.addColorStop(0, "rgba(88, 101, 242, 0.16)");
+      glow.addColorStop(0.6, "rgba(56, 189, 248, 0.04)");
+      glow.addColorStop(1, "rgba(11, 12, 14, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      // Architectural grid lines
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.03)";
+      ctx.lineWidth = 1;
+      const offset = (tGlobal * 24) % 64;
+      for (let x = offset; x < W; x += 64) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      }
+      for (let y = offset; y < H; y += 64) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+    }
+
+    function drawBottomCaptionBanner(scene, p) {
+      const alpha = p < 0.08 ? p / 0.08 : p > 0.92 ? (1 - p) / 0.08 : 1;
+      ctx.save();
+      ctx.globalAlpha = clamp(alpha);
+
+      const barW = 1040, barH = 112;
+      const bx = (W - barW) / 2;
+      const by = H - 144 + (1 - easeOutCubic(Math.min(1, p * 6))) * 24;
+
+      drawCard(bx, by, barW, barH, 18, "rgba(17, 19, 23, 0.92)", "#353b48", 2);
+
+      // Pill badge
+      drawCard(bx + 24, by + 20, 210, 28, 8, "rgba(88, 101, 242, 0.22)", "#5865f2", 1.5);
+      ctx.fillStyle = "#a5b4fc";
+      ctx.font = "700 14px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(scene.name.toUpperCase(), bx + 129, by + 34);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 30px Inter, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(scene.title, bx + 254, by + 35);
+
+      ctx.fillStyle = "#a1a7b5";
+      ctx.font = "500 20px Inter, sans-serif";
+      ctx.fillText(scene.sub, bx + 26, by + 80);
+
+      ctx.restore();
+    }
+
+    function drawAppShellBase(activeNav = "home") {
+      const x = 180, y = 76, w = 1560, h = 820;
+      drawCard(x, y, w, h, 22, "#171a20", "#353b48", 2.5);
+
+      // Left 88px Server Rail
+      drawCard(x, y, 88, h, 22, "#0b0c0e", null);
+      ctx.fillStyle = "#0b0c0e";
+      ctx.fillRect(x + 44, y, 44, h);
+
+      const railIcons = [
+        { id: "home", label: "O", bg: "#5865f2" },
+        { id: "feed", label: "📰", bg: "#1e222a" },
+        { id: "watch", label: "🎬", bg: "#1e222a" },
+        { id: "shop", label: "🛍️", bg: "#1e222a" },
+        { id: "srv1", label: "NO", bg: "#23a55a" },
+        { id: "srv2", label: "DV", bg: "#ec4899" },
+        { id: "disc", label: "🧭", bg: "#1e222a" }
+      ];
+      railIcons.forEach((ic, idx) => {
+        const cy = y + 54 + idx * 76;
+        const active = ic.id === activeNav;
+        if (active) {
+          drawCard(x, cy - 20, 6, 40, 4, "#ffffff");
+        }
+        drawCard(x + 18, cy - 26, 52, 52, active ? 16 : 26, active ? "#5865f2" : ic.bg);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 20px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(ic.label, x + 44, cy + 1);
+      });
+
+      // Secondary Sidebar (300px)
+      ctx.fillStyle = "#111317";
+      ctx.fillRect(x + 88, y + 1, 300, h - 2);
+      ctx.strokeStyle = "#262a34";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x + 388, y); ctx.lineTo(x + 388, y + h); ctx.stroke();
+
+      return { x, y, w, h, mainX: x + 388, mainW: w - 388 };
+    }
+
+    // SCENE 1: Fragmented Tabs -> Unified OmniHub Logo
+    function renderScene0(p) {
+      const collapse = easeInOutQuart(clamp((p - 0.38) / 0.34));
+      const tabs = [
+        { title: "ChatApp — 14 Unread", x: 320, y: 180, color: "#ef4444" },
+        { title: "VideoStream — Buffering...", x: 1080, y: 160, color: "#f59e0b" },
+        { title: "VoiceCall — Reconnecting", x: 260, y: 580, color: "#10b981" },
+        { title: "ForumBoard — Login Required", x: 1120, y: 560, color: "#38bdf8" },
+        { title: "SocialFeed — Tab #29", x: 690, y: 130, color: "#a855f7" }
+      ];
+
+      if (collapse < 0.98) {
+        tabs.forEach((tb, i) => {
+          const jitterX = Math.sin(p * 30 + i) * 10 * (1 - collapse);
+          const jitterY = Math.cos(p * 26 + i) * 8 * (1 - collapse);
+          const cx = lerp(tb.x, W / 2 - 210, collapse) + jitterX;
+          const cy = lerp(tb.y, H / 2 - 120, collapse) + jitterY;
+          ctx.save();
+          ctx.globalAlpha = 1 - collapse * 0.85;
+          drawCard(cx, cy, 420, 240, 16, "#171a20", tb.color, 3);
+          ctx.fillStyle = tb.color;
+          ctx.fillRect(cx, cy, 420, 38);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "700 18px Inter, sans-serif";
+          ctx.textAlign = "left";
+          ctx.fillText(tb.title, cx + 16, cy + 25);
+          ctx.restore();
+        });
+      }
+
+      // Central OmniHub Emblem Emergence
+      const heroScale = easeOutBack(clamp((p - 0.48) / 0.32));
+      if (heroScale > 0.01) {
+        ctx.save();
+        ctx.translate(W / 2, H / 2 - 40);
+        ctx.scale(heroScale, heroScale);
+
+        // Shockwave ring
+        const ringR = 110 + clamp((p - 0.52) * 3) * 260;
+        ctx.beginPath();
+        ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(88, 101, 242, ${Math.max(0, 0.6 - (p - 0.52) * 1.4)})`;
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        drawCard(-90, -90, 180, 180, 44, "#5865f2", "#a5b4fc", 4);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 106px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("O", 0, 6);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 64px Inter, sans-serif";
+        ctx.fillText("OmniHub", 0, 155);
+        ctx.restore();
+      }
+    }
+
+    // SCENE 2: Servers & Public Server Discovery
+    function renderScene1(p) {
+      const ui = drawAppShellBase("disc");
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 22px Inter, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("Discover Servers", ui.x + 112, ui.y + 44);
+
+      const cats = ["All", "Gaming", "Tech", "Music", "Art"];
+      cats.forEach((c, i) => {
+        const active = i === 1;
+        drawCard(ui.x + 110, ui.y + 84 + i * 52, 254, 42, 10, active ? "#2b313d" : "transparent");
+        ctx.fillStyle = active ? "#ffffff" : "#a1a7b5";
+        ctx.font = "600 18px Inter, sans-serif";
+        ctx.fillText(`#  ${c}`, ui.x + 128, ui.y + 111 + i * 52);
+      });
+
+      const cards = [
+        { name: "Night Owls Gaming", members: "1,480 online", cat: "Gaming", color: "#5865f2" },
+        { name: "Synth & Beats Lab", members: "892 online", cat: "Music", color: "#ec4899" },
+        { name: "Full-Stack Builders", members: "2,110 online", cat: "Tech", color: "#10b981" },
+        { name: "Anime & Art Club", members: "640 online", cat: "Art", color: "#f59e0b" }
+      ];
+      cards.forEach((cd, idx) => {
+        const col = idx % 2, row = Math.floor(idx / 2);
+        const cx = ui.mainX + 44 + col * 550;
+        const cy = ui.y + 54 + row * 330;
+        const pop = easeOutCubic(clamp((p * 1.4) - idx * 0.12));
+        ctx.save();
+        ctx.globalAlpha = pop;
+        drawCard(cx, cy, 510, 290, 16, "#111317", idx === 0 && p > 0.55 ? "#5865f2" : "#262a34", 2.5);
+        drawCard(cx, cy, 510, 96, 16, cd.color);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 24px Inter, sans-serif";
+        ctx.fillText(cd.name, cx + 24, cy + 136);
+        ctx.fillStyle = "#23a55a";
+        ctx.font = "600 17px Inter, sans-serif";
+        ctx.fillText(`● ${cd.members} · ${cd.cat}`, cx + 24, cy + 170);
+
+        const joined = idx === 0 && p > 0.62;
+        drawCard(cx + 24, cy + 212, 462, 48, 10, joined ? "#23a55a" : "#5865f2");
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 18px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(joined ? "✓ Joined Server!" : "Join Community", cx + 255, cy + 242);
+        ctx.textAlign = "left";
+        ctx.restore();
+      });
+
+      const curX = lerp(ui.mainX + 700, ui.mainX + 290, easeInOutQuart(clamp(p * 1.6)));
+      const curY = lerp(ui.y + 500, ui.y + 290, easeInOutQuart(clamp(p * 1.6)));
+      drawCursor(curX, curY, p > 0.58 && p < 0.66);
+    }
+
+    // SCENE 3: Open DMs & Group DMs (No Friend Request Required)
+    function renderScene2(p) {
+      const ui = drawAppShellBase("home");
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 20px Inter, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("DIRECT MESSAGES", ui.x + 112, ui.y + 44);
+      drawCard(ui.x + 332, ui.y + 22, 36, 34, 8, "#5865f2");
+      ctx.fillStyle = "#fff";
+      ctx.font = "800 22px Inter, sans-serif";
+      ctx.fillText("+", ui.x + 343, ui.y + 46);
+
+      const dms = [
+        { name: "Weekend Squad (3)", sub: "Mia: Ready for tonight?", active: true },
+        { name: "Alex Mercer", sub: "Sent a clip", active: false },
+        { name: "Jordan Lee", sub: "Online", active: false }
+      ];
+      dms.forEach((d, i) => {
+        const dy = ui.y + 84 + i * 74;
+        drawCard(ui.x + 104, dy, 268, 62, 10, d.active ? "#2b313d" : "transparent");
+        drawAvatar(ui.x + 138, dy + 31, 20, i === 0 ? "#5865f2" : "#10b981", d.name[0]);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "600 17px Inter, sans-serif";
+        ctx.fillText(d.name, ui.x + 170, dy + 27);
+        ctx.fillStyle = "#a1a7b5";
+        ctx.font = "400 14px Inter, sans-serif";
+        ctx.fillText(d.sub, ui.x + 170, dy + 48);
+      });
+
+      // Floating New Direct Message Modal
+      const modalScale = easeOutBack(clamp(p * 2.2));
+      const mx = ui.mainX + 180, my = ui.y + 85, mw = 780, mh = 560;
+      ctx.save();
+      ctx.translate(mx + mw / 2, my + mh / 2);
+      ctx.scale(modalScale, modalScale);
+      ctx.translate(-(mx + mw / 2), -(my + mh / 2));
+
+      drawCard(mx, my, mw, mh, 18, "#111317", "#5865f2", 3);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 26px Inter, sans-serif";
+      ctx.fillText("Create Group DM — No Friend Request Required", mx + 32, my + 52);
+
+      drawCard(mx + 32, my + 74, mw - 64, 42, 10, "rgba(35, 165, 90, 0.16)", "#23a55a", 1.5);
+      ctx.fillStyle = "#4ade80";
+      ctx.font = "600 17px Inter, sans-serif";
+      ctx.fillText("✓ Open DMs Enabled: Message any OmniHub user immediately", mx + 48, my + 101);
+
+      const picks = [
+        { name: "Mia Chen", tag: "@miachen · Not friends yet (Allowed)", checked: p > 0.25, color: "#ec4899" },
+        { name: "Jordan Kim", tag: "@jordank · Not friends yet (Allowed)", checked: p > 0.45, color: "#38bdf8" },
+        { name: "Liam Park", tag: "@liampark · Online", checked: false, color: "#f59e0b" }
+      ];
+      picks.forEach((pk, idx) => {
+        const py = my + 138 + idx * 92;
+        drawCard(mx + 32, py, mw - 64, 78, 12, pk.checked ? "#242933" : "#171a20", pk.checked ? "#5865f2" : "#262a34", 2);
+        drawAvatar(mx + 76, py + 39, 24, pk.color, pk.name[0]);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 19px Inter, sans-serif";
+        ctx.fillText(pk.name, mx + 116, py + 34);
+        ctx.fillStyle = "#a1a7b5";
+        ctx.font = "500 15px Inter, sans-serif";
+        ctx.fillText(pk.tag, mx + 116, py + 58);
+
+        drawCard(mx + mw - 86, py + 23, 32, 32, 8, pk.checked ? "#5865f2" : "#0b0c0e", "#5865f2", 2);
+        if (pk.checked) {
+          ctx.fillStyle = "#fff";
+          ctx.font = "800 19px Inter, sans-serif";
+          ctx.fillText("✓", mx + mw - 77, py + 46);
+        }
+      });
+
+      drawCard(mx + 32, my + 440, mw - 64, 58, 12, "#5865f2");
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 20px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Start Group DM (3 Members)", mx + mw / 2, my + 476);
+      ctx.textAlign = "left";
+      ctx.restore();
+    }
+
+    // SCENE 4: Real-Time Chat, Typing Indicator, @Mentions & Polls
+    function renderScene3(p) {
+      const ui = drawAppShellBase("srv1");
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 22px Inter, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("# general", ui.mainX + 36, ui.y + 46);
+
+      // Message 1: VIP Spotlight
+      drawCard(ui.mainX + 28, ui.y + 88, ui.mainW - 56, 118, 12, "rgba(251, 191, 36, 0.09)", "#fbbf24", 2.5);
+      drawAvatar(ui.mainX + 74, ui.y + 146, 26, "#f59e0b", "A", false, true);
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "800 20px Inter, sans-serif";
+      ctx.fillText("Alex Mercer  ✦ VIP", ui.mainX + 118, ui.y + 128);
+      ctx.fillStyle = "#f2f3f5";
+      ctx.font = "500 19px Inter, sans-serif";
+      ctx.fillText("Hey @miachen! Vote on tonight's tournament map below 👇", ui.mainX + 118, ui.y + 164);
+
+      // Interactive Poll Card
+      const pollPct = Math.round(lerp(42, 78, easeOutCubic(clamp(p * 1.5))));
+      drawCard(ui.mainX + 118, ui.y + 224, 680, 196, 14, "#111317", "#353b48", 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 19px Inter, sans-serif";
+      ctx.fillText("📊 Tonight's Game Mode?", ui.mainX + 142, ui.y + 260);
+
+      drawCard(ui.mainX + 142, ui.y + 280, 632, 48, 9, "#0b0c0e", "#5865f2", 2);
+      drawCard(ui.mainX + 142, ui.y + 280, (632 * pollPct) / 100, 48, 9, "rgba(88, 101, 242, 0.32)");
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "600 17px Inter, sans-serif";
+      ctx.fillText(`Ranked Arena ✓                                          ${pollPct}%`, ui.mainX + 160, ui.y + 310);
+
+      drawCard(ui.mainX + 142, ui.y + 342, 632, 48, 9, "#0b0c0e", "#262a34", 1.5);
+      ctx.fillStyle = "#a1a7b5";
+      ctx.fillText(`Custom Scrims                                           ${100 - pollPct}%`, ui.mainX + 160, ui.y + 372);
+
+      // @Mention Autocomplete Popover
+      drawCard(ui.mainX + 36, ui.y + 448, 420, 126, 12, "#111317", "#5865f2", 2);
+      drawCard(ui.mainX + 46, ui.y + 458, 400, 48, 8, "#2b313d");
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 17px Inter, sans-serif";
+      ctx.fillText("@miachen   ·   Mia Chen", ui.mainX + 64, ui.y + 488);
+      ctx.fillStyle = "#a1a7b5";
+      ctx.font = "500 17px Inter, sans-serif";
+      ctx.fillText("@everyone   ·   Notify all members", ui.mainX + 64, ui.y + 538);
+
+      // Animated Live Typing Indicator
+      const dotY = ui.y + 608;
+      for (let d = 0; d < 3; d++) {
+        const bounce = Math.sin(p * 26 - d * 1.1) * 5;
+        ctx.beginPath();
+        ctx.arc(ui.mainX + 48 + d * 16, dotY + bounce, 5, 0, Math.PI * 2);
+        ctx.fillStyle = "#5865f2";
+        ctx.fill();
+      }
+      ctx.fillStyle = "#a1a7b5";
+      ctx.font = "600 17px Inter, sans-serif";
+      ctx.fillText("Mia Chen is typing...", ui.mainX + 102, dotY + 6);
+
+      // Composer Bar
+      drawCard(ui.mainX + 32, ui.y + 634, ui.mainW - 64, 64, 14, "#111317", "#353b48", 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "500 19px Inter, sans-serif";
+      ctx.fillText("Message #general   ·   /shrug  /roll  /coinflip", ui.mainX + 60, ui.y + 672);
+    }
+
+    // SCENE 5: Voice Channels & Soundboard
+    function renderScene4(p) {
+      const ui = drawAppShellBase("srv1");
+      ctx.fillStyle = "#23a55a";
+      ctx.font = "800 22px Inter, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("🔊 Lounge — Voice Connected", ui.mainX + 40, ui.y + 48);
+
+      const speakers = [
+        { name: "Alex Mercer", speaking: true, color: "#5865f2" },
+        { name: "Mia Chen", speaking: Math.sin(p * 18) > 0, color: "#ec4899" },
+        { name: "Jordan Kim", speaking: false, color: "#10b981" }
+      ];
+      speakers.forEach((sp, i) => {
+        const cx = ui.mainX + 64 + i * 350;
+        const cy = ui.y + 96;
+        drawCard(cx, cy, 320, 290, 18, "#111317", sp.speaking ? "#23a55a" : "#262a34", sp.speaking ? 3.5 : 2);
+        drawAvatar(cx + 160, cy + 120, 54, sp.color, sp.name[0], sp.speaking, i === 0);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 20px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(sp.name, cx + 160, cy + 215);
+        ctx.fillStyle = sp.speaking ? "#4ade80" : "#6e7585";
+        ctx.font = "600 15px Inter, sans-serif";
+        ctx.fillText(sp.speaking ? "● Speaking..." : "Connected", cx + 160, cy + 245);
+        ctx.textAlign = "left";
+      });
+
+      // Soundboard Dock
+      drawCard(ui.mainX + 180, ui.y + 430, 760, 220, 18, "#111317", "#5865f2", 2.5);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 21px Inter, sans-serif";
+      ctx.fillText("🎛️ Live Voice Soundboard", ui.mainX + 214, ui.y + 474);
+
+      const clips = ["📯 Airhorn", "🔔 Bell", "🏆 Victory", "🥁 Ba-Dum", "⚡ Laser", "🎉 Pop"];
+      clips.forEach((cl, idx) => {
+        const col = idx % 3, row = Math.floor(idx / 3);
+        const bx = ui.mainX + 214 + col * 234;
+        const by = ui.y + 500 + row * 64;
+        const hit = idx === 0 && p > 0.35 && p < 0.7;
+        drawCard(bx, by, 216, 48, 10, hit ? "#5865f2" : "#1e222a", hit ? "#ffffff" : "#353b48", 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 17px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(cl, bx + 108, by + 30);
+        ctx.textAlign = "left";
+      });
+    }
+
+    // SCENE 6: Social Feed & Watch Hub
+    function renderScene5(p) {
+      const ui = drawAppShellBase("watch");
+      // Left: Social Feed Card
+      drawCard(ui.mainX + 36, ui.y + 48, 510, 650, 16, "#111317", "#262a34", 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 22px Inter, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("📰 Social Feed", ui.mainX + 62, ui.y + 92);
+
+      drawAvatar(ui.mainX + 86, ui.y + 152, 24, "#ec4899", "M");
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 18px Inter, sans-serif";
+      ctx.fillText("Mia Chen · 2m ago", ui.mainX + 124, ui.y + 158);
+      ctx.fillStyle = "#d8dee9";
+      ctx.font = "500 17px Inter, sans-serif";
+      ctx.fillText("Just uploaded our championship highlights", ui.mainX + 62, ui.y + 206);
+      ctx.fillText("to Watch Hub! Drop a heart below ❤️", ui.mainX + 62, ui.y + 232);
+
+      drawCard(ui.mainX + 62, ui.y + 260, 458, 280, 12, "#1e222a", "#353b48", 1.5);
+      const grad = ctx.createLinearGradient(ui.mainX + 62, ui.y + 260, ui.mainX + 520, ui.y + 540);
+      grad.addColorStop(0, "#312e81");
+      grad.addColorStop(1, "#be185d");
+      drawCard(ui.mainX + 62, ui.y + 260, 458, 280, 12, grad);
+
+      const likes = Math.round(lerp(128, 256, easeOutCubic(p)));
+      drawCard(ui.mainX + 62, ui.y + 566, 170, 46, 10, "rgba(229, 72, 77, 0.2)", "#e5484d", 2);
+      ctx.fillStyle = "#fda4af";
+      ctx.font = "700 18px Inter, sans-serif";
+      ctx.fillText(`❤️  ${likes} Likes`, ui.mainX + 84, ui.y + 595);
+
+      // Right: Watch Hub Theater Player
+      drawCard(ui.mainX + 574, ui.y + 48, 560, 650, 16, "#111317", "#5865f2", 2.5);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 22px Inter, sans-serif";
+      ctx.fillText("🎬 Watch Hub", ui.mainX + 602, ui.y + 92);
+
+      drawCard(ui.mainX + 602, ui.y + 122, 504, 310, 14, "#050608", "#353b48", 2);
+      // Animated audio/video visualizer bars inside player
+      for (let b = 0; b < 18; b++) {
+        const bh = 30 + Math.abs(Math.sin(p * 16 + b * 0.6)) * 150;
+        ctx.fillStyle = b % 2 === 0 ? "#5865f2" : "#38bdf8";
+        ctx.fillRect(ui.mainX + 640 + b * 24, ui.y + 380 - bh, 14, bh);
+      }
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 22px Inter, sans-serif";
+      ctx.fillText("OmniHub Finals — 4K60 Official Stream", ui.mainX + 602, ui.y + 474);
+      ctx.fillStyle = "#a1a7b5";
+      ctx.font = "500 16px Inter, sans-serif";
+      ctx.fillText("14.2K views · Public Creator Video", ui.mainX + 602, ui.y + 504);
+    }
+
+    // SCENE 7: OmniCoins, Cosmetics & Permanent VIP
+    function renderScene6(p) {
+      const ui = drawAppShellBase("shop");
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "800 26px Inter, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("🛍️ OmniHub Cosmetics & VIP Shop      🪙 28,500", ui.mainX + 40, ui.y + 54);
+
+      // Equipped Preview Card
+      drawCard(ui.mainX + 40, ui.y + 94, 420, 560, 18, "#14120e", "#fbbf24", 3);
+      drawAvatar(ui.mainX + 250, ui.y + 250, 74, "#5865f2", "A", false, true);
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "800 28px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Alex Mercer  👑", ui.mainX + 250, ui.y + 380);
+      drawCard(ui.mainX + 125, ui.y + 404, 250, 38, 10, "rgba(251, 191, 36, 0.2)", "#fbbf24", 1.5);
+      ctx.fillStyle = "#fef08a";
+      ctx.font = "700 16px Inter, sans-serif";
+      ctx.fillText("✦ PERMANENT VIP UNLOCKED", ui.mainX + 250, ui.y + 429);
+      ctx.fillStyle = "#a1a7b5";
+      ctx.font = "500 16px Inter, sans-serif";
+      ctx.fillText("2× OmniCoins · 15% Discount · Spotlight", ui.mainX + 250, ui.y + 485);
+      ctx.textAlign = "left";
+
+      // Cosmetics Grid
+      const items = [
+        { icon: "🌈", name: "Prism Spectrum Ring", rar: "LEGENDARY", price: "15,000 🪙" },
+        { icon: "👑", name: "Imperial Gold Nameplate", rar: "MYTHIC VIP", price: "32,000 🪙" },
+        { icon: "🌠", name: "Cosmic Rift Banner", rar: "MYTHIC VIP", price: "24,000 🪙" },
+        { icon: "🐉", name: "Dragon Emperor Halo", rar: "MYTHIC", price: "32,000 🪙" }
+      ];
+      items.forEach((it, idx) => {
+        const col = idx % 2, row = Math.floor(idx / 2);
+        const ix = ui.mainX + 492 + col * 320;
+        const iy = ui.y + 94 + row * 288;
+        drawCard(ix, iy, 298, 266, 16, "#111317", idx === 0 ? "#fbbf24" : "#262a34", 2);
+        ctx.font = "44px Inter, sans-serif";
+        ctx.fillText(it.icon, ix + 24, iy + 64);
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "700 13px Inter, sans-serif";
+        ctx.fillText(it.rar, ix + 24, iy + 104);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 19px Inter, sans-serif";
+        ctx.fillText(it.name, ix + 24, iy + 136);
+        drawCard(ix + 24, iy + 194, 250, 44, 10, idx === 0 ? "#23a55a" : "#242933");
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 16px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(idx === 0 ? "Equipped ✓" : it.price, ix + 149, iy + 222);
+        ctx.textAlign = "left";
+      });
+    }
+
+    // SCENE 8: Cross-OS PWA Finale & Logo Lockup
+    function renderScene7(p) {
+      const pop = easeOutBack(clamp(p * 2.2));
+      ctx.save();
+      ctx.translate(W / 2, H / 2 - 70);
+      ctx.scale(pop, pop);
+
+      drawCard(-86, -240, 172, 172, 42, "#5865f2", "#a5b4fc", 4);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 100px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("O", 0, -150);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 72px Inter, sans-serif";
+      ctx.fillText("OmniHub", 0, -12);
+
+      ctx.fillStyle = "#a1a7b5";
+      ctx.font = "600 28px Inter, sans-serif";
+      ctx.fillText("Servers · Open DMs · Voice · Social Feed · Watch Hub", 0, 52);
+
+      const osBadges = ["🌐 Web App", "🪟 Windows", "🍎 macOS", "📱 iOS & iPadOS", "🤖 Android"];
+      osBadges.forEach((os, i) => {
+        const bx = -540 + i * 222;
+        drawCard(bx, 110, 204, 48, 12, "#171a20", "#353b48", 2);
+        ctx.fillStyle = "#f2f3f5";
+        ctx.font = "700 17px Inter, sans-serif";
+        ctx.fillText(os, bx + 102, 136);
+      });
+      ctx.restore();
+    }
+
+    /* =========================================================================
+       MASTER RENDER LOOP, TIMELINE SCRUBBING & VIDEO EXPORT
+    ========================================================================= */
+    function renderFrame() {
+      const progress = clamp(state.elapsed / state.duration);
+      const sceneLen = state.duration / SCENES.length;
+      const sceneIdx = Math.min(SCENES.length - 1, Math.floor(state.elapsed / sceneLen));
+      const sceneProg = clamp((state.elapsed - sceneIdx * sceneLen) / sceneLen);
+
+      if (sceneIdx !== state.lastSceneIdx) {
+        state.lastSceneIdx = sceneIdx;
+        if (state.playing) playSceneSfx(sceneIdx);
+        updateTimelineUI(sceneIdx);
+      }
+
+      drawBackgroundGrid(state.elapsed);
+
+      if (sceneIdx === 0) renderScene0(sceneProg);
+      else if (sceneIdx === 1) renderScene1(sceneProg);
+      else if (sceneIdx === 2) renderScene2(sceneProg);
+      else if (sceneIdx === 3) renderScene3(sceneProg);
+      else if (sceneIdx === 4) renderScene4(sceneProg);
+      else if (sceneIdx === 5) renderScene5(sceneProg);
+      else if (sceneIdx === 6) renderScene6(sceneProg);
+      else renderScene7(sceneProg);
+
+      drawBottomCaptionBanner(SCENES[sceneIdx], sceneProg);
+
+      document.getElementById("scrub-fill").style.width = `${(progress * 100).toFixed(2)}%`;
+      document.getElementById("time-label").textContent = `${fmtSec(state.elapsed)} / ${fmtSec(state.duration)}`;
+    }
+
+    function fmtSec(s) {
+      const m = Math.floor(s / 60);
+      const rem = (s % 60).toFixed(1).padStart(4, "0");
+      return `${String(m).padStart(2, "0")}:${rem}`;
+    }
+
+    function updateTimelineUI(activeIdx) {
+      document.getElementById("scene-label").textContent = `${SCENES[activeIdx].name} — ${SCENES[activeIdx].title}`;
+      document.querySelectorAll(".scene-pill").forEach((el, idx) => {
+        el.classList.toggle("active", idx === activeIdx);
+      });
+    }
+
+    function tickLoop(ts) {
+      if (!state.playing) return;
+      if (!state.lastFrameTs) state.lastFrameTs = ts;
+      const dt = Math.min(0.1, (ts - state.lastFrameTs) / 1000);
+      state.lastFrameTs = ts;
+      state.elapsed += dt;
+
+      if (state.elapsed >= state.duration) {
+        state.elapsed = state.duration;
+        renderFrame();
+        stopPlayback(true);
+        return;
+      }
+      renderFrame();
+      requestAnimationFrame(tickLoop);
+    }
+
+    function startPlayback() {
+      if (state.elapsed >= state.duration) state.elapsed = 0;
+      state.playing = true;
+      state.lastFrameTs = 0;
+      state.lastSceneIdx = -1;
+      document.getElementById("play-btn").textContent = "⏸ Pause Preview";
+      startMusicLoop();
+      requestAnimationFrame(tickLoop);
+    }
+
+    function stopPlayback(finished = false) {
+      state.playing = false;
+      stopMusicLoop();
+      document.getElementById("play-btn").textContent = "▶ Play Preview";
+      if (state.recording && state.recorder && state.recorder.state !== "inactive") {
+        state.recorder.stop();
+      }
+    }
+
+    function startVideoExport() {
+      if (state.recording) {
+        stopPlayback(false);
+        return;
+      }
+      ensureAudioEngine();
+      state.elapsed = 0;
+      state.recordedChunks = [];
+      document.getElementById("download-banner").classList.remove("show");
+
+      const videoStream = canvas.captureStream(30);
+      const tracks = [...videoStream.getVideoTracks()];
+      if (state.audioDest && state.audioDest.stream.getAudioTracks().length > 0) {
+        tracks.push(...state.audioDest.stream.getAudioTracks());
+      }
+      const combinedStream = new MediaStream(tracks);
+
+      const mimeCandidates = [
+        "video/mp4;codecs=avc1,mp4a.40.2",
+        "video/mp4",
+        "video/webm;codecs=vp9,opus",
+        "video/webm;codecs=vp8,opus",
+        "video/webm"
+      ];
+      const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || "";
+      const ext = mimeType.includes("mp4") ? "mp4" : "webm";
+
+      state.recorder = mimeType
+        ? new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 6000000 })
+        : new MediaRecorder(combinedStream);
+
+      state.recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) state.recordedChunks.push(e.data);
+      };
+
+      state.recorder.onstop = () => {
+        state.recording = false;
+        const recBtn = document.getElementById("record-btn");
+        recBtn.classList.remove("recording");
+        recBtn.textContent = "⏺ Render & Download Video";
+        document.getElementById("play-btn").disabled = false;
+
+        const blob = new Blob(state.recordedChunks, { type: mimeType || "video/webm" });
+        const url = URL.createObjectURL(blob);
+        const dlLink = document.getElementById("download-link");
+        dlLink.href = url;
+        dlLink.download = `OmniHub-Commercial-${state.duration}s.${ext}`;
+        document.getElementById("download-status").textContent = `✅ Rendered ${(blob.size / (1024 * 1024)).toFixed(1)} MB (${ext.toUpperCase()}) 1080p commercial!`;
+        document.getElementById("download-banner").classList.add("show");
+        dlLink.click();
+      };
+
+      state.recording = true;
+      const recBtn = document.getElementById("record-btn");
+      recBtn.classList.add("recording");
+      recBtn.textContent = "⏹ Stop & Save Early";
+      document.getElementById("play-btn").disabled = true;
+
+      state.recorder.start(250);
+      startPlayback();
+    }
+
+    /* =========================================================================
+       UI EVENT WIRING
+    ========================================================================= */
+    const pillsWrap = document.getElementById("scene-pills");
+    SCENES.forEach((sc, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "scene-pill" + (idx === 0 ? " active" : "");
+      btn.textContent = sc.name;
+      btn.onclick = () => {
+        state.elapsed = (idx / SCENES.length) * state.duration + 0.05;
+        state.lastSceneIdx = -1;
+        renderFrame();
+      };
+      pillsWrap.appendChild(btn);
+    });
+
+    document.getElementById("duration-select").onchange = (e) => {
+      if (state.playing) stopPlayback(false);
+      state.duration = Number(e.target.value);
+      state.elapsed = 0;
+      state.lastSceneIdx = -1;
+      renderFrame();
+    };
+
+    document.getElementById("play-btn").onclick = () => {
+      if (state.playing) stopPlayback(false);
+      else startPlayback();
+    };
+
+    document.getElementById("record-btn").onclick = startVideoExport;
+
+    document.getElementById("scrub-track").onclick = (e) => {
+      if (state.recording) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = clamp((e.clientX - rect.left) / rect.width);
+      state.elapsed = ratio * state.duration;
+      state.lastSceneIdx = -1;
+      renderFrame();
+    };
+
+    // Initial frame render
+    renderFrame();
+  </script>
+</body>
+</html>
