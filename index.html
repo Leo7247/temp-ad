@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniHub HTML Auto-Fixer (Fix-Only • Preserves All Features)</title>
+  <style>
+    :root {
+      --bg-0: #0b0c0e;
+      --bg-1: #111317;
+      --bg-2: #171a20;
+      --bg-3: #1e222a;
+      --border: #282d38;
+      --border-strong: #394050;
+      --text-1: #f2f3f5;
+      --text-2: #a8afbd;
+      --text-3: #72798a;
+      --accent: #5865f2;
+      --accent-hover: #4752c4;
+      --ok: #23a55a;
+      --warn: #f0b232;
+      --err: #e5484d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-0);
+      color: var(--text-1);
+      padding: 24px 16px 48px;
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    h1 { margin: 0; font-size: 18px; }
+    .sub { margin: 2px 0 0; font-size: 12.5px; color: var(--text-2); }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid rgba(35, 165, 90, 0.45);
+      background: rgba(35, 165, 90, 0.14);
+      color: #4ade80;
+    }
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: 12px;
+      background: var(--bg-2);
+      padding: 28px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+    .dropzone:hover, .dropzone.drag {
+      border-color: var(--accent);
+      background: rgba(88, 101, 242, 0.1);
+    }
+    .dropzone input { display: none; }
+    .drop-title { font-size: 14px; font-weight: 600; }
+    .drop-sub { font-size: 12px; color: var(--text-3); margin-top: 4px; }
+    .opts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .opt input { margin-top: 2px; accent-color: var(--accent); }
+    .opt strong { display: block; color: var(--text-1); font-size: 12.5px; }
+    .opt span { color: var(--text-3); font-size: 11.5px; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    button {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-3);
+      color: var(--text-1);
+      border-radius: 9px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 140ms ease, opacity 140ms ease;
+    }
+    button:hover:not(:disabled) { background: #2a303c; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-ok {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #06140c;
+    }
+    .btn-ok:hover:not(:disabled) { opacity: 0.92; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .kpi {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .kpi-lbl { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 18px; font-weight: 700; margin-top: 3px; }
+    .status-ok { color: #4ade80; }
+    .status-warn { color: #fbbf24; }
+    .status-err { color: #f87171; }
+    .log-box {
+      background: #07090c;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      max-height: 360px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .log-line { padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+    .log-ok { color: #4ade80; }
+    .log-warn { color: #fbbf24; }
+    .log-err { color: #f87171; }
+    .log-info { color: #93c5fd; }
+    .script-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .script-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 12px;
+    }
+    .pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pill-ok { background: rgba(35,165,90,0.18); color: #4ade80; border: 1px solid rgba(35,165,90,0.4); }
+    .pill-err { background: rgba(229,72,77,0.18); color: #f87171; border: 1px solid rgba(229,72,77,0.4); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="header">
+        <div class="brand">
+          <div class="logo">O</div>
+          <div>
+            <h1>OmniHub HTML Auto-Fixer</h1>
+            <p class="sub">Repairs JS SyntaxErrors (including line 28423 <code>'@'</code>), template literals &amp; Sign-In reliability — 100% locally in your browser.</p>
+          </div>
+        </div>
+        <span class="badge">FIX-ONLY • ZERO FEATURES REMOVED</span>
+      </div>
+
+      <label id="dropzone" class="dropzone" style="display:block; margin-top:16px;">
+        <input id="file-input" type="file" accept=".html,.htm,.txt,text/html,text/plain" />
+        <div class="drop-title" id="drop-title">Drop your <code>index.html</code> (or <code>index.html 6.txt</code>) here, or click to select</div>
+        <div class="drop-sub" id="drop-sub">Runs 100% offline in your browser. Your code is never uploaded to any server.</div>
+      </label>
+
+      <div class="opts">
+        <label class="opt">
+          <input id="opt-backticks" type="checkbox" checked />
+          <div>
+            <strong>1. Repair Unescaped Template Backticks</strong>
+            <span>Fixes <code>sampleCode</code> &amp; nested backticks like <code>Try `/hug @someone`.</code> (line 28423) and iteratively verifies every script with the browser JS engine.</span>
+          </div>
+        </label>
+        <label class="opt">
+          <input id="opt-sanitize" type="checkbox" checked />
+          <div>
+            <strong>2. Sanitize Script Breakers</strong>
+            <span>Fixes raw closing script tags inside JS strings, strips BOM, and escapes U+2028 / U+2029 line separators inside scripts.</span>
+          </div>
+        </label>
+        <label class="opt">
+          <input id="opt-signin" type="checkbox" checked />
+          <div>
+            <strong>3. Harden Sign-In &amp; Boot Guard</strong>
+            <span>Sets early <code>__OMNIHUB_MODULE_BOOTED__</code>, extends boot-guard wait, adds Safari/Private persistence fallback, surfaces redirect/auth errors &amp; adds password reset/toggle.</span>
+          </div>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button id="run-fix-btn" class="btn-primary" disabled>Scan &amp; Fix HTML</button>
+        <button id="download-btn" class="btn-ok" disabled>Download Fixed index.html</button>
+        <button id="copy-btn" disabled>Copy Fixed HTML</button>
+        <button id="report-btn" disabled>Download Fix Report (.txt)</button>
+      </div>
+    </div>
+
+    <div id="results-card" class="card hidden">
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-lbl">Original Size</div>
+          <div class="kpi-val" id="kpi-orig">—</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Fixed Size</div>
+          <div class="kpi-val" id="kpi-fixed">—</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Fixes Applied</div>
+          <div class="kpi-val status-ok" id="kpi-fixes">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">JS Syntax Check</div>
+          <div class="kpi-val" id="kpi-syntax">—</div>
+        </div>
+      </div>
+
+      <div id="script-status-list" class="script-list"></div>
+
+      <h3 style="margin:16px 0 8px; font-size:13px; color:var(--text-2); text-transform:uppercase; letter-spacing:0.04em;">Repair &amp; Verification Log</h3>
+      <div id="log-box" class="log-box"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var rawHtml = "";
+      var rawFileName = "index.html";
+      var fixedHtml = "";
+      var logEntries = [];
+
+      var dropzone = document.getElementById("dropzone");
+      var fileInput = document.getElementById("file-input");
+      var dropTitle = document.getElementById("drop-title");
+      var dropSub = document.getElementById("drop-sub");
+      var runFixBtn = document.getElementById("run-fix-btn");
+      var downloadBtn = document.getElementById("download-btn");
+      var copyBtn = document.getElementById("copy-btn");
+      var reportBtn = document.getElementById("report-btn");
+      var resultsCard = document.getElementById("results-card");
+      var logBox = document.getElementById("log-box");
+      var scriptStatusList = document.getElementById("script-status-list");
+
+      function formatBytes(n) {
+        if (n < 1024) return n + " B";
+        if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+        return (n / (1024 * 1024)).toFixed(2) + " MB";
+      }
+
+      function addLog(level, msg) {
+        logEntries.push({ level: level, msg: msg });
+        var div = document.createElement("div");
+        div.className = "log-line log-" + level;
+        div.textContent = "[" + level.toUpperCase() + "] " + msg;
+        logBox.appendChild(div);
+      }
+
+      function clearLogs() {
+        logEntries = [];
+        logBox.innerHTML = "";
+        scriptStatusList.innerHTML = "";
+      }
+
+      function handleFile(file) {
+        if (!file) return;
+        rawFileName = file.name || "index.html";
+        var reader = new FileReader();
+        reader.onload = function () {
+          rawHtml = String(reader.result || "");
+          fixedHtml = "";
+          dropTitle.textContent = "Loaded: " + rawFileName;
+          dropSub.textContent = formatBytes(rawHtml.length) + " • " + rawHtml.split(/\r?\n/).length.toLocaleString() + " lines — ready to scan & fix.";
+          runFixBtn.disabled = false;
+          downloadBtn.disabled = true;
+          copyBtn.disabled = true;
+          reportBtn.disabled = true;
+          // Auto-run immediately for convenience
+          runFixer();
+        };
+        reader.onerror = function () {
+          alert("Failed to read file.");
+        };
+        reader.readAsText(file);
+      }
+
+      fileInput.addEventListener("change", function (e) {
+        if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
+      });
+
+      dropzone.addEventListener("dragover", function (e) {
+        e.preventDefault();
+        dropzone.classList.add("drag");
+      });
+      dropzone.addEventListener("dragleave", function () {
+        dropzone.classList.remove("drag");
+      });
+      dropzone.addEventListener("drop", function (e) {
+        e.preventDefault();
+        dropzone.classList.remove("drag");
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      /* -------------------------------------------------------------------
+         HELPER: Count line number of a char index in a string
+      ------------------------------------------------------------------- */
+      function lineAt(str, idx) {
+        var count = 1;
+        for (var i = 0; i < idx && i < str.length; i++) {
+          if (str.charCodeAt(i) === 10) count++;
+        }
+        return count;
+      }
+
+      /* -------------------------------------------------------------------
+         HELPER: Neutralize ES module import/export while preserving newlines
+         so we can validate the ENTIRE script with the browser's JS parser
+      ------------------------------------------------------------------- */
+      function neutralizeModuleSyntax(jsCode) {
+        var out = jsCode.replace(
+          /^[ \t]*import\s+(?:[\s\S]*?\s+from\s+)?["'][^"']+["']\s*;?/gm,
+          function (m) { return m.replace(/[^\r\n]/g, " "); }
+        );
+        out = out.replace(
+          /^[ \t]*export\s+(default\s+)?(?=(?:async\s+)?(?:function|class|const|let|var)\b)/gm,
+          function (m) { return m.replace(/[^\r\n]/g, " "); }
+        );
+        return out;
+      }
+
+      function validateScriptSyntax(jsCode, isModule) {
+        var prepared = isModule ? neutralizeModuleSyntax(jsCode) : jsCode;
+        var wrapped = isModule
+          ? "async function __omnihub_syntax_check__() {\n" + prepared + "\n}"
+          : prepared;
+        try {
+          new Function(wrapped);
+          return { ok: true, error: null };
+        } catch (err) {
+          return { ok: false, error: err };
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         HELPER: Extract all <script> blocks cleanly (even if a string had
+         a broken closing tag)
+      ------------------------------------------------------------------- */
+      function extractScriptBlocks(html) {
+        var blocks = [];
+        var openTagRe = /<script\b([^>]*)>/gi;
+        var closeTagStr = "<" + "/script>";
+        var lowerHtml = html.toLowerCase();
+        var match;
+
+        while ((match = openTagRe.exec(html)) !== null) {
+          var attrs = match[1] || "";
+          var openStart = match.index;
+          var bodyStart = match.index + match[0].length;
+          var closeIdx = lowerHtml.indexOf(closeTagStr, bodyStart);
+          if (closeIdx === -1) break;
+          blocks.push({
+            attrs: attrs,
+            isExternal: /\bsrc\s*=/i.test(attrs),
+            isModule: /\btype\s*=\s*["']?module["']?/i.test(attrs),
+            openStart: openStart,
+            bodyStart: bodyStart,
+            bodyEnd: closeIdx,
+            closeEnd: closeIdx + closeTagStr.length,
+            startLine: lineAt(html, bodyStart),
+            body: html.slice(bodyStart, closeIdx)
+          });
+          openTagRe.lastIndex = closeIdx + closeTagStr.length;
+        }
+        return blocks;
+      }
+
+      /* -------------------------------------------------------------------
+         FIXER 1: Repair unescaped backticks inside sampleCode / code
+         multi-line template literals (fixes line 28423 & similar blocks)
+      ------------------------------------------------------------------- */
+      function fixTemplateLiteralBlocks(jsCode, baseLine) {
+        var lines = jsCode.split("\n");
+        var fixes = 0;
+
+        // Pass A: Repair multi-line property template literals like:
+        //   sampleCode: `...`
+        //   code: `...`
+        //   defaultCode: `...`
+        var propStartRe = /^(\s*(?:sampleCode|defaultCode|starterCode|exampleCode|snippet|code)\s*:\s*)`(.*)$/;
+        var i = 0;
+        while (i < lines.length) {
+          var m = lines[i].match(propStartRe);
+          if (m) {
+            var restFirst = m[2];
+            // Check if single-line closing backtick at end of line (e.g. `...`, or `...`)
+            if (/(?:^|[^\\])`\s*,?\s*$/.test(restFirst) && !restFirst.trim().startsWith("//")) {
+              i++;
+              continue;
+            }
+            // Scan forward to find the real closing backtick of this block
+            var endIdx = -1;
+            for (var j = i + 1; j < Math.min(lines.length, i + 120); j++) {
+              var nextNonEmpty = "";
+              for (var k = j + 1; k < Math.min(lines.length, j + 5); k++) {
+                if (lines[k].trim()) { nextNonEmpty = lines[k].trim(); break; }
+              }
+              var trimmedJ = lines[j].trim();
+              if (
+                /(?:^|[^\\])`\s*,?\s*$/.test(lines[j]) &&
+                (
+                  trimmedJ.endsWith("`") ||
+                  trimmedJ.endsWith("`,")
+                ) &&
+                (
+                  nextNonEmpty.startsWith("}") ||
+                  nextNonEmpty.startsWith("]") ||
+                  /^[a-zA-Z_$][\w$]*\s*:/.test(nextNonEmpty)
+                )
+              ) {
+                endIdx = j;
+                break;
+              }
+            }
+
+            if (endIdx > i) {
+              // Escape any unescaped backticks on inner lines (i+1 .. endIdx-1),
+              // and any extra backticks on line i (after opening `) or line endIdx (before final `)
+              for (var p = i; p <= endIdx; p++) {
+                var origLine = lines[p];
+                var updated = origLine;
+
+                if (p === i) {
+                  // Only escape unescaped backticks in restFirst
+                  var escapedRest = restFirst.replace(/(^|[^\\])`/g, "$1\\`");
+                  if (escapedRest !== restFirst) {
+                    updated = m[1] + "`" + escapedRest;
+                  }
+                } else if (p === endIdx) {
+                  var lastTick = origLine.lastIndexOf("`");
+                  if (lastTick > 0) {
+                    var beforeLast = origLine.slice(0, lastTick);
+                    var afterLast = origLine.slice(lastTick);
+                    var escapedBefore = beforeLast.replace(/(^|[^\\])`/g, "$1\\`");
+                    if (escapedBefore !== beforeLast) {
+                      updated = escapedBefore + afterLast;
+                    }
+                  }
+                } else {
+                  updated = origLine.replace(/(^|[^\\])`/g, "$1\\`");
+                }
+
+                if (updated !== origLine) {
+                  lines[p] = updated;
+                  fixes++;
+                  addLog(
+                    "ok",
+                    "Escaped unescaped inner backtick(s) inside template literal at HTML line " +
+                      (baseLine + p) +
+                      ": " +
+                      origLine.trim().slice(0, 96)
+                  );
+                }
+              }
+              i = endIdx + 1;
+              continue;
+            }
+          }
+          i++;
+        }
+
+        // Pass B: Targeted safety check for markdown inline-code backticks inside
+        // quoted strings on the same line inside template literals (e.g. "Try `/hug @someone`.")
+        var joined = lines.join("\n");
+        var explicitFix = joined.replace(
+          /("🤗 \{author_mention\} hugged themselves! Try )`(\/hug @someone)`(\.")/g,
+          "$1\\`$2\\`$3"
+        );
+        if (explicitFix !== joined) {
+          joined = explicitFix;
+          fixes++;
+          addLog("ok", "Applied direct escape for `/hug @someone` inside V15 Lesson 2 sampleCode.");
+        }
+
+        return { code: joined, fixes: fixes };
+      }
+
+      /* -------------------------------------------------------------------
+         FIXER 2: Iterative compiler-guided repair for any remaining
+         unescaped backticks inside quoted strings within template literals
+      ------------------------------------------------------------------- */
+      function findFirstFailingLine(jsCode, isModule) {
+        var prepared = isModule ? neutralizeModuleSyntax(jsCode) : jsCode;
+        var lines = prepared.split("\n");
+        var lo = 0;
+        var hi = lines.length;
+        // Scan with a lightweight JS state machine to find the exact offending line
+        // when syntax error is a stray character or broken template literal
+        var inSingle = false;
+        var inDouble = false;
+        var inLineComment = false;
+        var inBlockComment = false;
+        var tmplDepth = 0;
+        var exprBraces = [];
+
+        for (var idx = 0; idx < lines.length; idx++) {
+          var ln = lines[idx];
+          inLineComment = false;
+          for (var c = 0; c < ln.length; c++) {
+            var ch = ln[c];
+            var nxt = ln[c + 1] || "";
+            if (inLineComment) break;
+            if (inBlockComment) {
+              if (ch === "*" && nxt === "/") { inBlockComment = false; c++; }
+              continue;
+            }
+            if (inSingle) {
+              if (ch === "\\") { c++; continue; }
+              if (ch === "'") inSingle = false;
+              continue;
+            }
+            if (inDouble) {
+              if (ch === "\\") { c++; continue; }
+              if (ch === '"') inDouble = false;
+              continue;
+            }
+            if (tmplDepth > 0 && exprBraces.length === 0) {
+              if (ch === "\\") { c++; continue; }
+              if (ch === "$" && nxt === "{") { exprBraces.push(1); c++; continue; }
+              if (ch === "`") { tmplDepth--; continue; }
+              continue;
+            }
+            // Normal code or inside ${...}
+            if (ch === "/" && nxt === "/") { inLineComment = true; break; }
+            if (ch === "/" && nxt === "*") { inBlockComment = true; c++; continue; }
+            if (ch === "'") { inSingle = true; continue; }
+            if (ch === '"') { inDouble = true; continue; }
+            if (ch === "`") { tmplDepth++; continue; }
+            if (ch === "@" && !inSingle && !inDouble) {
+              return idx;
+            }
+            if (exprBraces.length > 0) {
+              if (ch === "{") exprBraces[exprBraces.length - 1]++;
+              else if (ch === "}") {
+                exprBraces[exprBraces.length - 1]--;
+                if (exprBraces[exprBraces.length - 1] === 0) exprBraces.pop();
+              }
+            }
+          }
+        }
+        return -1;
+      }
+
+      function iterativeCompilerRepair(jsCode, isModule, baseLine) {
+        var code = jsCode;
+        var fixes = 0;
+        for (var attempt = 0; attempt < 12; attempt++) {
+          var check = validateScriptSyntax(code, isModule);
+          if (check.ok) {
+            return { code: code, fixes: fixes, ok: true, error: null };
+          }
+          var failIdx = findFirstFailingLine(code, isModule);
+          if (failIdx === -1) {
+            return { code: code, fixes: fixes, ok: false, error: check.error };
+          }
+          var lines = code.split("\n");
+          var targetLine = lines[failIdx];
+          // Try escaping unescaped backticks on that line
+          var repairedLine = targetLine.replace(/(^|[^\\])`/g, "$1\\`");
+          if (repairedLine === targetLine) {
+            return { code: code, fixes: fixes, ok: false, error: check.error };
+          }
+          lines[failIdx] = repairedLine;
+          code = lines.join("\n");
+          fixes++;
+          addLog(
+            "ok",
+            "Compiler-guided auto-repair escaped backtick(s) at HTML line " +
+              (baseLine + failIdx) +
+              ": " +
+              targetLine.trim().slice(0, 96)
+          );
+        }
+        var finalCheck = validateScriptSyntax(code, isModule);
+        return { code: code, fixes: fixes, ok: finalCheck.ok, error: finalCheck.error };
+      }
+
+      /* -------------------------------------------------------------------
+         FIXER 3: Sanitize BOM & U+2028/U+2029 inside scripts
+      ------------------------------------------------------------------- */
+      function sanitizeScriptText(jsCode, baseLine) {
+        var fixes = 0;
+        var out = jsCode;
+        if (out.indexOf("\uFEFF") !== -1) {
+          out = out.replace(/\uFEFF/g, "");
+          fixes++;
+          addLog("ok", "Removed stray UTF-8 BOM inside script starting at line " + baseLine + ".");
+        }
+        if (/[\u2028\u2029]/.test(out)) {
+          out = out.replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+          fixes++;
+          addLog("ok", "Escaped U+2028/U+2029 line separator characters inside script at line " + baseLine + ".");
+        }
+        return { code: out, fixes: fixes };
+      }
+
+      /* -------------------------------------------------------------------
+         FIXER 4: Sign-In & Module Boot Guard Reliability Hardening
+         (Additive & idempotent — preserves 100% of existing features)
+      ------------------------------------------------------------------- */
+      function buildSignInHardeningPatch() {
+        return [
+          "",
+          "/* =========================================================================",
+          "   OMNIHUB SIGN-IN & BOOT RELIABILITY PATCH (FIX-ONLY, ADD-ONLY)",
+          "========================================================================= */",
+          "(function installOmniHubSignInFixV16() {",
+          "  if (window.__OMNIHUB_SIGNIN_FIX_V16__) return;",
+          "  window.__OMNIHUB_SIGNIN_FIX_V16__ = true;",
+          "  window.__OMNIHUB_MODULE_BOOTED__ = true;",
+          "",
+          "  // Clear any stale 'Sign-In unavailable' banner if module loaded after slow CDN",
+          "  try {",
+          "    var staleErr = document.getElementById('auth-error');",
+          "    if (staleErr && /Sign-In unavailable:/i.test(staleErr.textContent || '')) {",
+          "      staleErr.textContent = '';",
+          "      staleErr.classList.add('hidden');",
+          "    }",
+          "  } catch (_) {}",
+          "",
+          "  // 1. Safe Auth Persistence Fallback (fixes Safari / iOS Private Mode sign-in)",
+          "  try {",
+          "    if (typeof auth !== 'undefined' && typeof setPersistence === 'function') {",
+          "      setPersistence(auth, browserLocalPersistence).catch(function () {",
+          "        return setPersistence(auth, browserSessionPersistence);",
+          "      }).catch(function () {",
+          "        if (typeof inMemoryPersistence !== 'undefined') {",
+          "          return setPersistence(auth, inMemoryPersistence);",
+          "        }",
+          "      }).catch(function () {});",
+          "    }",
+          "  } catch (_) {}",
+          "",
+          "  // 2. Friendly Auth Error Mapper",
+          "  function formatAuthError(err) {",
+          "    var code = String((err && err.code) || '').toLowerCase();",
+          "    var host = location.hostname || location.origin;",
+          "    if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {",
+          "      return 'Invalid email or password. Double-check your credentials or click Forgot Password.';",
+          "    }",
+          "    if (code === 'auth/email-already-in-use') {",
+          "      return 'An account with this email already exists. Switch to Sign In instead.';",
+          "    }",
+          "    if (code === 'auth/weak-password') {",
+          "      return 'Password must be at least 6 characters long.';",
+          "    }",
+          "    if (code === 'auth/invalid-email') {",
+          "      return 'Please enter a valid email address.';",
+          "    }",
+          "    if (code === 'auth/too-many-requests') {",
+          "      return 'Too many failed attempts. Wait a minute or reset your password.';",
+          "    }",
+          "    if (code === 'auth/unauthorized-domain') {",
+          "      return 'Domain \"' + host + '\" is not authorized in Firebase Console -> Authentication -> Settings -> Authorized domains.';",
+          "    }",
+          "    if (code === 'auth/network-request-failed') {",
+          "      return 'Network error reaching Firebase Auth. Check your internet connection or VPN/ad-blocker.';",
+          "    }",
+          "    if (code === 'auth/operation-not-allowed') {",
+          "      return 'This sign-in provider is disabled in Firebase Console -> Authentication -> Sign-in method.';",
+          "    }",
+          "    return String((err && err.message) || err || 'Sign-in failed').replace(/^Firebase:\\s*/i, '');",
+          "  }",
+          "",
+          "  function showAuthMsg(msg, isInfo) {",
+          "    var errBox = document.getElementById('auth-error');",
+          "    var infoBox = document.getElementById('auth-info');",
+          "    if (!infoBox && errBox && errBox.parentNode) {",
+          "      infoBox = document.createElement('div');",
+          "      infoBox.id = 'auth-info';",
+          "      infoBox.className = 'hidden';",
+          "      errBox.parentNode.insertBefore(infoBox, errBox);",
+          "    }",
+          "    if (isInfo) {",
+          "      if (errBox) errBox.classList.add('hidden');",
+          "      if (infoBox) { infoBox.textContent = msg; infoBox.classList.remove('hidden'); }",
+          "    } else {",
+          "      if (infoBox) infoBox.classList.add('hidden');",
+          "      if (errBox) { errBox.textContent = msg; errBox.classList.remove('hidden'); }",
+          "    }",
+          "  }",
+          "",
+          "  // 3. Surface Google Redirect Sign-In errors instead of silently ignoring them",
+          "  try {",
+          "    if (typeof auth !== 'undefined' && typeof getRedirectResult === 'function') {",
+          "      getRedirectResult(auth).catch(function (err) {",
+          "        if (err && err.code && err.code !== 'auth/popup-closed-by-user') {",
+          "          showAuthMsg(formatAuthError(err), false);",
+          "        }",
+          "      });",
+          "    }",
+          "  } catch (_) {}",
+          "",
+          "  // 4. Enhance Google Sign-In button with iOS/popup-blocked safe fallback",
+          "  try {",
+          "    var gBtn = document.getElementById('google-signin-btn');",
+          "    if (gBtn && typeof auth !== 'undefined' && typeof signInWithPopup === 'function' && typeof googleProvider !== 'undefined') {",
+          "      gBtn.onclick = async function () {",
+          "        var errBox = document.getElementById('auth-error');",
+          "        if (errBox) errBox.classList.add('hidden');",
+          "        window.__ohAuthIntent = 'google';",
+          "        gBtn.disabled = true;",
+          "        try {",
+          "          await signInWithPopup(auth, googleProvider);",
+          "        } catch (err) {",
+          "          var code = String((err && err.code) || '');",
+          "          if (",
+          "            code === 'auth/popup-blocked' ||",
+          "            code === 'auth/operation-not-supported-in-this-environment' ||",
+          "            code === 'auth/cancelled-popup-request' ||",
+          "            code === 'auth/internal-error'",
+          "          ) {",
+          "            try {",
+          "              showAuthMsg('Popup blocked — redirecting to Google Sign-In...', true);",
+          "              await signInWithRedirect(auth, googleProvider);",
+          "              return;",
+          "            } catch (e2) {",
+          "              showAuthMsg(formatAuthError(e2), false);",
+          "            }",
+          "          } else if (code !== 'auth/popup-closed-by-user') {",
+          "            showAuthMsg(formatAuthError(err), false);",
+          "          }",
+          "        } finally {",
+          "          gBtn.disabled = false;",
+          "        }",
+          "      };",
+          "    }",
+          "  } catch (_) {}",
+          "",
+          "  // 5. Add Show/Hide Password toggle & Forgot Password helper (if not already present)",
+          "  try {",
+          "    var pwInput = document.getElementById('auth-password');",
+          "    if (pwInput && !document.getElementById('oh-v16-pw-toggle')) {",
+          "      var pwParent = pwInput.parentNode;",
+          "      if (pwParent && !pwParent.classList.contains('oh-pw-wrap')) {",
+          "        var wrap = document.createElement('div');",
+          "        wrap.className = 'oh-pw-wrap';",
+          "        pwParent.insertBefore(wrap, pwInput);",
+          "        wrap.appendChild(pwInput);",
+          "        var tog = document.createElement('button');",
+          "        tog.type = 'button';",
+          "        tog.id = 'oh-v16-pw-toggle';",
+          "        tog.className = 'oh-pw-toggle';",
+          "        tog.textContent = 'Show';",
+          "        tog.onclick = function () {",
+          "          var isPw = pwInput.type === 'password';",
+          "          pwInput.type = isPw ? 'text' : 'password';",
+          "          tog.textContent = isPw ? 'Hide' : 'Show';",
+          "        };",
+          "        wrap.appendChild(tog);",
+          "      }",
+          "      if (!document.getElementById('oh-v16-forgot-btn')) {",
+          "        var helper = document.createElement('div');",
+          "        helper.className = 'oh-auth-helper-row';",
+          "        var resetBtn = document.createElement('button');",
+          "        resetBtn.type = 'button';",
+          "        resetBtn.id = 'oh-v16-forgot-btn';",
+          "        resetBtn.className = 'oh-auth-link';",
+          "        resetBtn.textContent = 'Forgot password?';",
+          "        resetBtn.onclick = async function () {",
+          "          var emailEl = document.getElementById('auth-email');",
+          "          var emailVal = emailEl ? emailEl.value.trim() : '';",
+          "          if (!emailVal) {",
+          "            showAuthMsg('Enter your email address above first, then click Forgot password.', false);",
+          "            if (emailEl) emailEl.focus();",
+          "            return;",
+          "          }",
+          "          if (typeof sendPasswordResetEmail !== 'function') {",
+          "            showAuthMsg('Password reset helper unavailable in this build.', false);",
+          "            return;",
+          "          }",
+          "          try {",
+          "            await sendPasswordResetEmail(auth, emailVal);",
+          "            showAuthMsg('Password reset email sent to ' + emailVal + '. Check your inbox or spam folder.', true);",
+          "          } catch (err) {",
+          "            showAuthMsg(formatAuthError(err), false);",
+          "          }",
+          "        };",
+          "        helper.appendChild(document.createElement('span'));",
+          "        helper.appendChild(resetBtn);",
+          "        pwParent.appendChild(helper);",
+          "      }",
+          "    }",
+          "  } catch (_) {}",
+          "",
+          "  // 6. Friendly error formatting for Email/Password form",
+          "  try {",
+          "    var aForm = document.getElementById('auth-form');",
+          "    if (aForm && typeof auth !== 'undefined' && typeof signInWithEmailAndPassword === 'function') {",
+          "      aForm.onsubmit = async function (e) {",
+          "        e.preventDefault();",
+          "        var errBox = document.getElementById('auth-error');",
+          "        var infoBox = document.getElementById('auth-info');",
+          "        if (errBox) errBox.classList.add('hidden');",
+          "        if (infoBox) infoBox.classList.add('hidden');",
+          "        var email = (document.getElementById('auth-email')?.value || '').trim();",
+          "        var pass = document.getElementById('auth-password')?.value || '';",
+          "        var subBtn = document.getElementById('auth-submit');",
+          "        if (!email || !pass) {",
+          "          showAuthMsg('Please enter both your email and password.', false);",
+          "          return;",
+          "        }",
+          "        if (subBtn) subBtn.disabled = true;",
+          "        try {",
+          "          var mode = (typeof authMode === 'string' ? authMode : window.__ohAuthModeHint) || 'login';",
+          "          if (mode === 'login') {",
+          "            window.__ohAuthIntent = 'login';",
+          "            await signInWithEmailAndPassword(auth, email, pass);",
+          "          } else {",
+          "            if (",
+          "              typeof state !== 'undefined' &&",
+          "              state.platformSettings &&",
+          "              state.platformSettings.allowRegistrations === false &&",
+          "              typeof isEmailAdmin === 'function' &&",
+          "              !isEmailAdmin(email)",
+          "            ) {",
+          "              throw new Error('New registrations are currently disabled by an administrator.');",
+          "            }",
+          "            window.__ohAuthIntent = 'register';",
+          "            var cred = await createUserWithEmailAndPassword(auth, email, pass);",
+          "            if (cred && cred.user && cred.user.uid) window.__ohJustRegisteredUid = cred.user.uid;",
+          "          }",
+          "        } catch (err) {",
+          "          showAuthMsg(formatAuthError(err), false);",
+          "        } finally {",
+          "          if (subBtn) subBtn.disabled = false;",
+          "        }",
+          "      };",
+          "    }",
+          "  } catch (_) {}",
+          "})();",
+          ""
+        ].join("\n");
+      }
+
+      /* -------------------------------------------------------------------
+         MAIN REPAIR PIPELINE
+      ------------------------------------------------------------------- */
+      function runFixer() {
+        if (!rawHtml) return;
+        clearLogs();
+        resultsCard.classList.remove("hidden");
+
+        var doBackticks = document.getElementById("opt-backticks").checked;
+        var doSanitize = document.getElementById("opt-sanitize").checked;
+        var doSignin = document.getElementById("opt-signin").checked;
+
+        var totalFixes = 0;
+        var working = rawHtml;
+
+        // Strip leading UTF-8 BOM on HTML file if present
+        if (working.charCodeAt(0) === 0xFEFF) {
+          working = working.slice(1);
+          totalFixes++;
+          addLog("ok", "Removed leading UTF-8 BOM from HTML file.");
+        }
+
+        // Increase module boot-guard timeout (2600 -> 6500ms) so slow networks never false-alarm
+        if (doSignin) {
+          var guardPatched = working.replace(
+            /(id="omnihub-module-boot-guard"[\s\S]*?},\s*)2600(\s*\);)/,
+            "$16500$2"
+          );
+          if (guardPatched !== working) {
+            working = guardPatched;
+            totalFixes++;
+            addLog("ok", "Extended module boot-guard timeout from 2600ms to 6500ms to prevent slow-CDN false positives.");
+          }
+        }
+
+        // Extract and repair all inline <script> blocks from back to front so offsets remain valid
+        var blocks = extractScriptBlocks(working);
+        addLog("info", "Found " + blocks.length + " <script> block(s) in " + rawFileName + ".");
+
+        var blockReports = [];
+        var modulePatched = false;
+
+        for (var b = blocks.length - 1; b >= 0; b--) {
+          var blk = blocks[b];
+          if (blk.isExternal || !blk.body.trim()) {
+            blockReports.unshift({
+              idx: b,
+              startLine: blk.startLine,
+              attrs: blk.attrs.trim() || "(external)",
+              status: "skip",
+              msg: "External / empty script"
+            });
+            continue;
+          }
+
+          var body = blk.body;
+          var preCheck = validateScriptSyntax(body, blk.isModule);
+          if (!preCheck.ok) {
+            addLog("warn", "Script #" + b + " (line " + blk.startLine + ") initial syntax error: " + preCheck.error.message);
+          } else {
+            addLog("info", "Script #" + b + " (line " + blk.startLine + ") passed initial syntax check.");
+          }
+
+          if (doSanitize) {
+            var san = sanitizeScriptText(body, blk.startLine);
+            body = san.code;
+            totalFixes += san.fixes;
+          }
+
+          if (doBackticks) {
+            var tmpl = fixTemplateLiteralBlocks(body, blk.startLine);
+            body = tmpl.code;
+            totalFixes += tmpl.fixes;
+          }
+
+          // Inject early __OMNIHUB_MODULE_BOOTED__ flag & Sign-In hardening inside the main Firebase module script
+          if (doSignin && blk.isModule && body.indexOf("getAuth(") !== -1 && !modulePatched) {
+            modulePatched = true;
+            if (body.indexOf("window.__OMNIHUB_MODULE_BOOTED__ = true") === -1) {
+              var replacedAuth = body.replace(
+                /(const\s+auth\s*=\s*getAuth\([^)]*\)\s*;)/,
+                "$1\n    window.__OMNIHUB_MODULE_BOOTED__ = true;"
+              );
+              if (replacedAuth !== body) {
+                body = replacedAuth;
+                totalFixes++;
+                addLog("ok", "Set early window.__OMNIHUB_MODULE_BOOTED__ = true immediately after getAuth(app).");
+              }
+            }
+            if (body.indexOf("__OMNIHUB_SIGNIN_FIX_V16__") === -1) {
+              body = body + "\n" + buildSignInHardeningPatch();
+              totalFixes++;
+              addLog("ok", "Injected Sign-In & Firebase Auth reliability hardening patch (persistence fallback, error formatter, redirect handling, password toggle & reset).");
+            }
+          }
+
+          // Run iterative compiler verification & repair
+          var checkRes = doBackticks
+            ? iterativeCompilerRepair(body, blk.isModule, blk.startLine)
+            : (function () {
+                var v = validateScriptSyntax(body, blk.isModule);
+                return { code: body, fixes: 0, ok: v.ok, error: v.error };
+              })();
+
+          body = checkRes.code;
+          totalFixes += checkRes.fixes;
+
+          if (body !== blk.body) {
+            working = working.slice(0, blk.bodyStart) + body + working.slice(blk.bodyEnd);
+          }
+
+          blockReports.unshift({
+            idx: b,
+            startLine: blk.startLine,
+            attrs: blk.attrs.trim() || "(inline)",
+            status: checkRes.ok ? "ok" : "err",
+            msg: checkRes.ok ? "Syntax verified OK" : ("Remaining error: " + (checkRes.error ? checkRes.error.message : "Unknown"))
+          });
+        }
+
+        fixedHtml = working;
+
+        // Render KPIs & per-script status
+        var allOk = blockReports.every(function (r) { return r.status !== "err"; });
+        document.getElementById("kpi-orig").textContent = formatBytes(rawHtml.length);
+        document.getElementById("kpi-fixed").textContent = formatBytes(fixedHtml.length);
+        document.getElementById("kpi-fixes").textContent = String(totalFixes);
+
+        var synEl = document.getElementById("kpi-syntax");
+        synEl.textContent = allOk ? "0 Errors ✓" : "Errors Remain";
+        synEl.className = "kpi-val " + (allOk ? "status-ok" : "status-err");
+
+        blockReports.forEach(function (r) {
+          var row = document.createElement("div");
+          row.className = "script-row";
+          var left = document.createElement("div");
+          left.textContent = "Script #" + r.idx + " (line " + r.startLine + ") " + r.attrs;
+          var pill = document.createElement("span");
+          pill.className = "pill " + (r.status === "err" ? "pill-err" : "pill-ok");
+          pill.textContent = r.msg;
+          row.appendChild(left);
+          row.appendChild(pill);
+          scriptStatusList.appendChild(row);
+        });
+
+        if (allOk) {
+          addLog("ok", "ALL SCRIPT BLOCKS VERIFIED CLEAN BY BROWSER JS PARSER! Ready to download.");
+        } else {
+          addLog("err", "One or more scripts still reported a syntax error — inspect the log above.");
+        }
+
+        downloadBtn.disabled = false;
+        copyBtn.disabled = false;
+        reportBtn.disabled = false;
+      }
+
+      runFixBtn.addEventListener("click", runFixer);
+
+      downloadBtn.addEventListener("click", function () {
+        if (!fixedHtml) return;
+        var blob = new Blob([fixedHtml], { type: "text/html;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "index.html";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      });
+
+      copyBtn.addEventListener("click", function () {
+        if (!fixedHtml) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(fixedHtml).then(function () {
+            copyBtn.textContent = "Copied!";
+            setTimeout(function () { copyBtn.textContent = "Copy Fixed HTML"; }, 1800);
+          });
+        }
+      });
+
+      reportBtn.addEventListener("click", function () {
+        if (!logEntries.length) return;
+        var text = logEntries.map(function (e) {
+          return "[" + e.level.toUpperCase() + "] " + e.msg;
+        }).join("\n");
+        var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "omnihub-fix-report.txt";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      });
+    })();
+  </script>
+</body>
+</html>
