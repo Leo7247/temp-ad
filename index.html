@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OmniHub HTML Auto-Fixer v2 (Safe Syntax Repair)</title>
+  <title>OmniHub V16 Auto-Fixer &amp; All-Device Upgrader (Add-Only)</title>
   <style>
     :root {
       --bg-0: #0b0c0e;
@@ -25,41 +25,43 @@
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg-0);
       color: var(--text-1);
-      padding: 24px 16px 48px;
+      padding: 20px 14px 48px;
       line-height: 1.5;
     }
-    .wrap { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .wrap { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
     .card { background: var(--bg-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
-    h1 { margin: 0; font-size: 18px; }
-    .sub { margin: 4px 0 0; font-size: 12.5px; color: var(--text-2); }
+    h1 { margin: 0; font-size: 19px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: rgba(35, 165, 90, 0.16); color: #4ade80; border: 1px solid rgba(35, 165, 90, 0.4);
+    }
+    .sub { margin: 6px 0 0; font-size: 12.5px; color: var(--text-2); }
     .dropzone {
-      display: block;
-      margin-top: 14px;
-      border: 2px dashed #3d4456;
-      border-radius: 12px;
-      background: var(--bg-2);
-      padding: 26px 16px;
-      text-align: center;
-      cursor: pointer;
+      display: block; margin-top: 14px; border: 2px dashed #3d4456; border-radius: 12px;
+      background: var(--bg-2); padding: 26px 16px; text-align: center; cursor: pointer;
+      transition: border-color 140ms ease, background-color 140ms ease;
     }
     .dropzone:hover, .dropzone.drag { border-color: var(--accent); background: rgba(88,101,242,0.1); }
     .dropzone input { display: none; }
+    .opt-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 8px 14px; margin-top: 14px; font-size: 12.5px; color: var(--text-2);
+    }
+    .opt-grid label {
+      display: flex; align-items: flex-start; gap: 8px; cursor: pointer;
+      background: var(--bg-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px;
+    }
+    .opt-grid input { margin-top: 3px; accent-color: var(--accent); }
+    .opt-grid strong { color: var(--text-1); display: block; font-size: 12.5px; }
+    .opt-grid small { color: var(--text-3); font-size: 11px; }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
     button {
-      border: 1px solid #3d4456;
-      background: #212632;
-      color: var(--text-1);
-      border-radius: 9px;
-      padding: 9px 15px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
+      border: 1px solid #3d4456; background: #212632; color: var(--text-1);
+      border-radius: 9px; padding: 9px 15px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn-ok { background: var(--ok); border-color: var(--ok); color: #06140c; }
-    .opt-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 12.5px; color: var(--text-2); }
-    .opt-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
     .kpi { background: var(--bg-2); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; }
     .kpi-lbl { font-size: 11px; color: var(--text-3); text-transform: uppercase; }
@@ -68,17 +70,11 @@
     .warn { color: #fbbf24; }
     .err { color: #f87171; }
     .log {
-      background: #07090d;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-top: 12px;
+      background: #07090d; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; margin-top: 12px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
-      max-height: 380px;
-      overflow-y: auto;
-      white-space: pre-wrap;
-      word-break: break-word;
+      font-size: 12px; max-height: 400px; overflow-y: auto;
+      white-space: pre-wrap; word-break: break-word;
     }
     .hidden { display: none; }
   </style>
@@ -86,38 +82,2344 @@
 <body>
   <div class="wrap">
     <div class="card">
-      <h1>OmniHub HTML Auto-Fixer v2</h1>
-      <p class="sub">Repairs unescaped backticks (lines 28423 &amp; 28464 + any other template literals) and verifies every <code>&lt;script&gt;</code> block with your browser's JS parser — without overwriting your Sign-In handlers.</p>
+      <h1>
+        <span>OmniHub V16 Auto-Fixer &amp; Upgrader</span>
+        <span class="pill">ADD-ONLY • NO REMOVE</span>
+      </h1>
+      <p class="sub">
+        Fixes corrupted/overflowing headers &amp; mobile/tablet layouts, adds <strong>32 new animated decorations</strong>,
+        unlocks safe <strong>OmniCoin Gifting</strong> for all users (withdraws gifter &rarr; credits receiver, 100% compatible with your current Firestore rules),
+        adds <strong>Turbo Upload v2</strong>, and upgrades OmniHub with <strong>Discord Threads, Ctrl+K Switcher, Slash Commands, Emoji Picker, Rich Presence &amp; Voice Soundboard</strong>.
+      </p>
 
       <label id="dropzone" class="dropzone">
         <input id="file-input" type="file" accept=".html,.htm,.txt,text/html,text/plain" />
-        <div id="drop-title" style="font-weight:600; font-size:14px;">Click or drop <code>index.html</code> / <code>index.html 6.txt</code> here</div>
-        <div id="drop-sub" style="font-size:12px; color:#8890a4; margin-top:4px;">Runs 100% locally in your browser.</div>
+        <div id="drop-title" style="font-weight:600; font-size:14px;">Click or drop <code>index.html</code> / <code>index.html 8.txt</code> here</div>
+        <div id="drop-sub" style="font-size:12px; color:#8890a4; margin-top:4px;">Runs 100% locally in your browser. Nothing is removed from your file.</div>
       </label>
 
-      <div class="opt-row">
-        <label><input id="opt-guard" type="checkbox" checked /> Extend boot-guard wait (2.6s &rarr; 6.5s) &amp; mark module booted cleanly</label>
-        <label><input id="opt-sw" type="checkbox" checked /> Add automatic cache-bust check for old Service Worker (<code>sw.js</code>)</label>
+      <div class="opt-grid">
+        <label>
+          <input id="opt-ui" type="checkbox" checked />
+          <span><strong>Fix Corrupted UI &amp; All-Device Layout</strong><small>Smart non-wrapping header, iOS/Android safe-areas, mobile Right Drawer, touch toolbars</small></span>
+        </label>
+        <label>
+          <input id="opt-decos" type="checkbox" checked />
+          <span><strong>+32 Animated Decorations &amp; Live Preview</strong><small>10 frames (avatar-safe cutout masks), 6 effects, 6 nameplates, 5 cards, 5 badges</small></span>
+        </label>
+        <label>
+          <input id="opt-gift" type="checkbox" checked />
+          <span><strong>Universal OmniCoin Gifting + Receipts</strong><small>Withdraws gifter &amp; credits receiver safely with rollback + real-time gift notifications</small></span>
+        </label>
+        <label>
+          <input id="opt-upload" type="checkbox" checked />
+          <span><strong>Turbo Upload Engine v2 (Faster)</strong><small>Fast WebP/bitmap compression, speed/ETA HUD, Ctrl+V paste &amp; drag-drop anywhere</small></span>
+        </label>
+        <label>
+          <input id="opt-discord" type="checkbox" checked />
+          <span><strong>Discord Pro Features Pack</strong><small>Ctrl+K Switcher, Threads, Emoji Picker, Slash Cmds, ↑ Quick Edit, Forward, Soundboard</small></span>
+        </label>
+        <label>
+          <input id="opt-syntax" type="checkbox" checked />
+          <span><strong>Syntax Repair &amp; Boot Guard Safety</strong><small>Backtick repair, SW cache-bust hook, and full JS syntax check on every script block</small></span>
+        </label>
       </div>
 
       <div class="actions">
-        <button id="fix-btn" class="btn-primary" disabled>Re-Run Fix</button>
-        <button id="dl-btn" class="btn-ok" disabled>Download Fixed index.html</button>
+        <button id="fix-btn" class="btn-primary" disabled>Re-Run Upgrade &amp; Fix</button>
+        <button id="dl-btn" class="btn-ok" disabled>Download Upgraded index.html</button>
         <button id="copy-btn" disabled>Copy Fixed HTML</button>
-        <button id="copy-log-btn" disabled>Copy Error / Fix Log</button>
+        <button id="copy-log-btn" disabled>Copy Fix Log</button>
       </div>
     </div>
 
     <div id="out-card" class="card hidden">
       <div class="kpi-grid">
-        <div class="kpi"><div class="kpi-lbl">Lines</div><div class="kpi-val" id="k-lines">-</div></div>
-        <div class="kpi"><div class="kpi-lbl">Fixes Applied</div><div class="kpi-val ok" id="k-fixes">0</div></div>
+        <div class="kpi"><div class="kpi-lbl">Output Lines</div><div class="kpi-val" id="k-lines">-</div></div>
+        <div class="kpi"><div class="kpi-lbl">Upgrades / Fixes</div><div class="kpi-val ok" id="k-fixes">0</div></div>
+        <div class="kpi"><div class="kpi-lbl">New Decorations</div><div class="kpi-val ok" id="k-decos">+0</div></div>
         <div class="kpi"><div class="kpi-lbl">JS Syntax Check</div><div class="kpi-val" id="k-status">-</div></div>
       </div>
       <div id="log" class="log"></div>
     </div>
   </div>
 
+  <!-- =========================================================================
+       DATA BLOCK 1: V16 ALL-DEVICE UI FIX + 32 DECORATIONS + DISCORD CSS
+  ========================================================================= -->
+  <script type="text/plain" id="v16-css-payload">
+/* =========================================================================
+   OMNIHUB V16 — ALL-DEVICE RESPONSIVE UI REPAIR, +32 DECORATIONS & DISCORD
+   100% Additive Override Layer (Preserves all existing themes & code)
+========================================================================= */
+
+/* 1. Cross-Device Viewport, Safe Areas & Consistent Tailwind rem Scale */
+html {
+  font-size: 16px !important;
+  height: 100%;
+  height: 100dvh;
+  max-width: 100vw;
+  overflow: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  height: 100%;
+  height: 100dvh;
+  min-height: -webkit-fill-available;
+  max-width: 100vw;
+  overflow: hidden;
+  font-size: var(--font-size, 14.5px) !important;
+  overscroll-behavior: none;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+#app-shell {
+  height: 100%;
+  height: 100dvh;
+  max-width: 100vw;
+  overflow: hidden;
+}
+#main-view {
+  overflow-x: hidden !important;
+  min-width: 0 !important;
+}
+
+/* 2. CORRUPTED HEADER FIX — Single-Row, Non-Clipping, Adaptive on ALL Devices */
+#app-shell main > header {
+  min-height: 52px !important;
+  height: auto !important;
+  padding: max(6px, env(safe-area-inset-top, 0px)) 10px 6px 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+  position: relative !important;
+  z-index: 28 !important;
+  overflow: visible !important;
+}
+#app-shell main > header > div:first-child {
+  flex: 1 1 auto !important;
+  min-width: 78px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  overflow: hidden !important;
+}
+#main-header-title {
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  font-size: 14px !important;
+}
+#app-shell main > header > div:last-child {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 4px !important;
+  flex-wrap: nowrap !important;
+}
+#main-header-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  flex-wrap: nowrap !important;
+  min-width: 0 !important;
+}
+#app-shell main > header button,
+#app-shell main > header a,
+#app-shell main > header .oh-hdr-chip,
+#v14-shield-hud-btn,
+#header-admin-btn,
+#v10-mentions-hdr-btn {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  line-height: 1.1 !important;
+  max-height: 34px !important;
+}
+#header-admin-btn.hidden,
+.v16-hdr-folded {
+  display: none !important;
+}
+.v16-hdr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg-1);
+  color: var(--text-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 130ms ease, color 130ms ease, border-color 130ms ease;
+}
+.v16-hdr-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+  border-color: var(--accent);
+}
+.v16-hdr-btn.v16-gift-accent {
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.35);
+  background: rgba(251, 191, 36, 0.08);
+}
+
+/* Header Tools Overflow Popover */
+#v16-tools-popover {
+  position: fixed;
+  top: 56px;
+  right: 12px;
+  z-index: 9975;
+  width: min(290px, calc(100vw - 24px));
+  max-height: 75dvh;
+  overflow-y: auto;
+  background: var(--bg-1);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 8px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.62);
+  display: none;
+}
+#v16-tools-popover.open { display: block; }
+.v16-tool-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: transparent;
+  border: none;
+  color: var(--text-1);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.v16-tool-row:hover {
+  background: var(--bg-hover);
+}
+.v16-tool-sep {
+  height: 1px;
+  background: var(--border);
+  margin: 6px 4px;
+}
+
+/* 3. Mobile & Tablet Drawer, Right Panel & Touch Fixes */
+#toggle-right-panel-btn {
+  display: inline-flex !important;
+}
+#v16-rp-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  background: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(2px);
+  display: none;
+}
+#v16-rp-backdrop.open { display: block; }
+
+@media (max-width: 1023px) {
+  #right-panel.v16-rp-mobile-open {
+    display: flex !important;
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: min(296px, 85vw) !important;
+    z-index: 46 !important;
+    box-shadow: -14px 0 40px rgba(0, 0, 0, 0.65) !important;
+    padding-top: max(12px, env(safe-area-inset-top, 0px)) !important;
+    padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+@media (max-width: 767px) {
+  #app-shell > nav.md\:hidden {
+    height: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+  }
+  #left-drawer {
+    bottom: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+    max-width: min(316px, 90vw) !important;
+  }
+  #left-drawer > aside:first-child {
+    width: 62px !important;
+    padding-top: max(10px, env(safe-area-inset-top, 0px)) !important;
+  }
+  #left-drawer > aside:last-child {
+    width: min(248px, calc(90vw - 62px)) !important;
+    padding-top: env(safe-area-inset-top, 0px) !important;
+  }
+  #main-header-subtitle { display: none !important; }
+  #header-admin-btn span { display: none !important; }
+  #modal-root, #confirm-modal-root { padding: 10px !important; }
+  #modal-root > div, #confirm-modal-root > div {
+    max-width: calc(100vw - 20px) !important;
+    max-height: 92dvh !important;
+  }
+  .v11-shell { padding: 10px !important; }
+  .v11-market-grid, .v13-bot-grid, .v8-media-grid, .v8-voice-grid {
+    grid-template-columns: 1fr !important;
+  }
+  #chat-input, #auth-email, #auth-password {
+    font-size: 16px !important;
+  }
+  .msg-row { padding-left: 10px !important; padding-right: 10px !important; }
+}
+
+@media (hover: none), (max-width: 767px) {
+  .msg-row.v16-msg-active {
+    background-color: var(--bg-hover) !important;
+  }
+  .msg-row.v16-msg-active .msg-toolbar {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    top: -30px !important;
+    right: 8px !important;
+    max-width: calc(100vw - 20px);
+    overflow-x: auto;
+  }
+}
+
+/* 4. 32 NEW ANIMATED DECORATIONS (Avatar-Safe Cutout Masks) */
+@keyframes v16NeonPulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.45), 0 0 10px rgba(34, 211, 238, 0.55); border-color: #22d3ee; }
+  50% { box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.45), 0 0 12px rgba(236, 72, 153, 0.65); border-color: #ec4899; }
+}
+@keyframes v16StormArc {
+  0%, 100% { border-color: #60a5fa; box-shadow: 0 0 0 2px rgba(96,165,250,0.4), inset 0 0 6px rgba(147,197,253,0.5); }
+  45% { border-color: #e0f2fe; box-shadow: 0 0 0 3px rgba(129,140,248,0.6), 0 0 10px rgba(56,189,248,0.65); }
+  75% { border-color: #818cf8; box-shadow: 0 0 0 2px rgba(129,140,248,0.35); }
+}
+@keyframes v16SnowFall {
+  0% { background-position: 0 0, 12px 10px; }
+  100% { background-position: 0 48px, 12px 70px; }
+}
+@keyframes v16ScanLines {
+  0% { background-position: 0 0; }
+  100% { background-position: 0 32px; }
+}
+
+/* 10 New Avatar Frames */
+.av-deco-ring.deco-neon-pulse {
+  border: 2.5px solid #22d3ee;
+  animation: v16NeonPulse 2.2s ease-in-out infinite;
+}
+.av-deco-ring.deco-lightning {
+  border: 2.5px solid #60a5fa;
+  animation: v16StormArc 1.5s ease-in-out infinite;
+}
+.av-deco-ring.deco-starlight {
+  border: 2.5px dashed #fde047;
+  box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.28);
+  animation: decoSpin 10s linear infinite;
+}
+.av-deco-ring.deco-cyber-katana {
+  border: 2.5px solid #f43f5e;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35), 0 0 10px rgba(244, 63, 94, 0.55);
+  animation: decoPulse 2.4s ease-in-out infinite;
+}
+.av-deco-ring.deco-emerald-dragon,
+.av-deco-ring.deco-galaxy-nebula,
+.av-deco-ring.deco-phoenix,
+.av-deco-ring.deco-quantum,
+.av-deco-ring.deco-eclipse-king,
+.av-deco-ring.deco-omni-god {
+  border: 0 !important;
+  padding: 3px !important;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+  -webkit-mask-composite: xor !important;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0) !important;
+  mask-composite: exclude !important;
+}
+.av-deco-ring.deco-emerald-dragon {
+  background: conic-gradient(from 0deg, #10b981, #fde047, #059669, #34d399, #10b981) !important;
+  animation: decoSpin 6s linear infinite;
+}
+.av-deco-ring.deco-galaxy-nebula {
+  background: conic-gradient(from 0deg, #1d4ed8, #9333ea, #ec4899, #38bdf8, #1d4ed8) !important;
+  animation: decoSpin 5.2s linear infinite;
+}
+.av-deco-ring.deco-phoenix {
+  padding: 3.5px !important;
+  background: conic-gradient(from 0deg, #fde047, #f97316, #dc2626, #a855f7, #fde047) !important;
+  animation: decoSpin 4s linear infinite;
+}
+.av-deco-ring.deco-quantum {
+  padding: 3.5px !important;
+  background: conic-gradient(from 0deg, #22d3ee, #a3e635, #ec4899, #818cf8, #22d3ee) !important;
+  animation: decoSpin 3.2s linear infinite;
+}
+.av-deco-ring.deco-eclipse-king {
+  padding: 3.5px !important;
+  background: conic-gradient(from 0deg, #0f172a, #f59e0b, #fef08a, #78350f, #0f172a) !important;
+  animation: decoSpin 4.8s linear infinite;
+}
+.av-deco-ring.deco-omni-god {
+  padding: 4px !important;
+  background: conic-gradient(from 0deg, #5865f2, #22d3ee, #4ade80, #fde047, #f43f5e, #c084fc, #5865f2) !important;
+  animation: decoSpin 2.6s linear infinite;
+}
+
+/* 6 New Banner Effects */
+.pe-cyber-rain {
+  background-image: repeating-linear-gradient(90deg, rgba(34,211,238,0.22) 0 2px, transparent 2px 14px),
+                    repeating-linear-gradient(90deg, rgba(236,72,153,0.18) 6px 8px, transparent 8px 20px);
+  animation: v16ScanLines 2.5s linear infinite;
+}
+.pe-snowfall {
+  background-image: radial-gradient(rgba(255,255,255,0.85) 1.5px, transparent 1.5px),
+                    radial-gradient(rgba(186,230,253,0.7) 1px, transparent 1px);
+  background-size: 24px 24px, 34px 34px;
+  animation: v16SnowFall 4.5s linear infinite;
+}
+.pe-lightning-storm {
+  background-image: radial-gradient(circle at 25% 20%, rgba(96,165,250,0.45), transparent 50%),
+                    radial-gradient(circle at 75% 80%, rgba(129,140,248,0.45), transparent 52%),
+                    repeating-linear-gradient(125deg, rgba(224,242,254,0.12) 0 1px, transparent 1px 18px);
+  animation: effectFloat 3s ease-in-out infinite;
+}
+.pe-galaxy-dust {
+  background-image: radial-gradient(circle at 30% 45%, rgba(147,51,234,0.45), transparent 55%),
+                    radial-gradient(circle at 72% 40%, rgba(236,72,153,0.38), transparent 52%),
+                    radial-gradient(rgba(255,255,255,0.7) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 22px 22px;
+  animation: effectFloat 4.4s ease-in-out infinite;
+}
+.pe-holo-scan {
+  background-image: repeating-linear-gradient(0deg, rgba(56,189,248,0.18) 0 2px, transparent 2px 6px),
+                    linear-gradient(120deg, rgba(88,101,242,0.28), rgba(236,72,153,0.28), rgba(34,211,238,0.28));
+  background-size: 100% 16px, 240% 240%;
+  animation: v16ScanLines 2.2s linear infinite;
+}
+.pe-royal-fire {
+  background-image: radial-gradient(circle at 50% 100%, rgba(250,204,21,0.5), rgba(239,68,68,0.35) 45%, transparent 72%),
+                    radial-gradient(#fde047 1.5px, transparent 1.5px);
+  background-size: 100% 100%, 20px 20px;
+  animation: effectFloat 2.6s ease-in-out infinite;
+}
+
+/* 6 New Nameplates */
+.np-neon-mint {
+  background: linear-gradient(90deg, #2dd4bf, #4ade80, #a7f3d0, #2dd4bf);
+  background-size: 220% 220%;
+  -webkit-background-clip: text; background-clip: text; color: transparent !important;
+  font-weight: 700; animation: textShift 4s ease infinite;
+}
+.np-sunset-wave {
+  background: linear-gradient(90deg, #f43f5e, #fb923c, #fde047, #ec4899);
+  background-size: 240% 240%;
+  -webkit-background-clip: text; background-clip: text; color: transparent !important;
+  font-weight: 700; animation: textShift 4.2s ease infinite;
+}
+.np-electric-blue {
+  background: linear-gradient(90deg, #38bdf8, #818cf8, #e0f2fe, #3b82f6);
+  background-size: 220% 220%;
+  -webkit-background-clip: text; background-clip: text; color: transparent !important;
+  font-weight: 700; animation: textShift 3.6s ease infinite;
+}
+.np-emerald-foil {
+  background: linear-gradient(90deg, #10b981, #fde047, #34d399, #059669);
+  background-size: 230% 230%;
+  -webkit-background-clip: text; background-clip: text; color: transparent !important;
+  font-weight: 700; animation: textShift 4.2s ease infinite;
+}
+.np-cosmic-nebula {
+  background: linear-gradient(90deg, #c084fc, #f472b6, #38bdf8, #818cf8, #c084fc);
+  background-size: 260% 260%;
+  -webkit-background-clip: text; background-clip: text; color: transparent !important;
+  font-weight: 700; animation: textShift 3.8s ease infinite;
+}
+.np-omni-prism {
+  background: linear-gradient(90deg, #fde047, #f43f5e, #c084fc, #38bdf8, #4ade80, #fde047);
+  background-size: 300% 300%;
+  -webkit-background-clip: text; background-clip: text; color: transparent !important;
+  font-weight: 800; animation: textShift 3s ease infinite;
+}
+
+/* 5. V16 DISCORD FEATURES UI (Threads, Quick Switcher, Gift Cards, Soundboard, HUD) */
+.v16-gift-card {
+  margin-top: 6px;
+  max-width: 380px;
+  border-radius: 12px;
+  padding: 11px 13px;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(88, 101, 242, 0.14));
+  border: 1px solid rgba(251, 191, 36, 0.48);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+}
+.v16-quote {
+  border-left: 3px solid var(--border-strong);
+  padding: 2px 10px;
+  margin: 3px 0;
+  color: var(--text-2);
+  background: rgba(255, 255, 255, 0.025);
+  border-radius: 0 6px 6px 0;
+}
+.v16-code-wrap { position: relative; }
+.v16-copy-code-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 7px;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 6px;
+  background: var(--bg-2);
+  color: var(--text-2);
+  border: 1px solid var(--border-strong);
+  cursor: pointer;
+}
+.v16-copy-code-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* Slide-Over Thread Drawer */
+#v16-thread-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(410px, 100vw);
+  z-index: 68;
+  background: var(--bg-1);
+  border-left: 1px solid var(--border-strong);
+  box-shadow: -16px 0 48px rgba(0, 0, 0, 0.65);
+  display: none;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+#v16-thread-drawer.open { display: flex; }
+
+.v16-thread-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--accent-subtle);
+  color: var(--accent);
+  border: 1px solid rgba(88, 101, 242, 0.35);
+  cursor: pointer;
+}
+.v16-thread-pill:hover { filter: brightness(1.15); }
+
+/* Categorized Emoji Reaction Popover */
+#v16-react-picker {
+  position: fixed;
+  z-index: 9985;
+  width: min(295px, calc(100vw - 24px));
+  background: var(--bg-1);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.62);
+  display: none;
+}
+#v16-react-picker.open { display: block; }
+.v16-react-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+.v16-react-grid button {
+  height: 32px;
+  border-radius: 8px;
+  font-size: 17px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+.v16-react-grid button:hover { background: var(--bg-hover); transform: scale(1.14); }
+
+/* Voice Soundboard Bar inside #voice-dock */
+.v16-sb-strip {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.v16-mic-track {
+  height: 4px;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--bg-2);
+  overflow: hidden;
+}
+.v16-mic-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
+  transition: width 120ms linear;
+}
+
+/* Turbo Upload v2 HUD */
+#v16-upload-hud {
+  position: fixed;
+  right: 14px;
+  bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  z-index: 9965;
+  width: min(330px, calc(100vw - 28px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+.v16-up-card {
+  pointer-events: auto;
+  background: var(--bg-1);
+  border: 1px solid var(--accent);
+  border-radius: 13px;
+  padding: 10px 12px;
+  font-size: 11.5px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+}
+.v16-activity-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  font-size: 10px;
+  font-weight: 600;
+  background: rgba(35, 165, 90, 0.14);
+  color: #4ade80;
+  border: 1px solid rgba(35, 165, 90, 0.35);
+}
+  </script>
+
+  <!-- =========================================================================
+       DATA BLOCK 2: V16 MODULE RUNTIME (Runs natively inside Firebase module)
+  ========================================================================= -->
+  <script type="text/plain" id="v16-js-payload">
+/* =========================================================================
+   OMNIHUB V16 ADD-ONLY UPGRADE ENGINE
+   - Responsive Header & Cross-Device Repair
+   - +32 Animated Decorations & Live Shop Preview
+   - Safe Universal OmniCoin Gifting (Withdraw Gifter -> Credit Receiver)
+   - Turbo Upload Engine v2 (WebP Compression + Paste/Drop + Live Speed HUD)
+   - Discord Features (Ctrl+K, Threads, Emoji Picker, Slash Cmds, Soundboard,
+     Rich Presence, Forward, Up-Arrow Edit, User Notes, Shortcuts)
+========================================================================= */
+(() => {
+  if (window.__OMNIHUB_V16_LOADED__) return;
+  window.__OMNIHUB_V16_LOADED__ = true;
+
+  const V16_FLAGS = window.__OMNIHUB_V16_FLAGS__ || {
+    ui: true, decos: true, gift: true, upload: true, discord: true
+  };
+
+  /* -----------------------------------------------------------------------
+     1. +32 NEW ANIMATED DECORATIONS (Pushed natively into COSMETICS_CATALOG)
+  ----------------------------------------------------------------------- */
+  const V16_NEW_DECORATIONS = [
+    // 10 New Avatar Frames
+    { id: "deco_v16_neon",      category: "avatar", rarity: "rare",      price: 1900,  name: "Neon Cyberwave",      cssClass: "deco-neon-pulse",     icon: "⚡", desc: "Dual cyan-magenta synthwave pulse ring" },
+    { id: "deco_v16_lightning", category: "avatar", rarity: "epic",      price: 5200,  name: "Stormbreaker Arc",    cssClass: "deco-lightning",      icon: "🌩️", desc: "Crackling high-voltage electric arc frame" },
+    { id: "deco_v16_starlight", category: "avatar", rarity: "epic",      price: 6400,  name: "Starlight Orbit",     cssClass: "deco-starlight",      icon: "✨", desc: "Orbiting golden starlight halo" },
+    { id: "deco_v16_jade",      category: "avatar", rarity: "legendary", price: 13500, name: "Jade Serpent",        cssClass: "deco-emerald-dragon", icon: "🐉", desc: "Rotating imperial emerald and gold ring" },
+    { id: "deco_v16_katana",    category: "avatar", rarity: "legendary", price: 15800, name: "Ronin Blade",         cssClass: "deco-cyber-katana",   icon: "⚔️", desc: "Razor-sharp crimson cyber katana aura" },
+    { id: "deco_v16_nebula",    category: "avatar", rarity: "legendary", price: 18500, name: "Nebula Swirl",        cssClass: "deco-galaxy-nebula",  icon: "🌌", desc: "Rotating deep-space cosmic vortex" },
+    { id: "deco_v16_phoenix",   category: "avatar", rarity: "mythic",    price: 31000, name: "Phoenix Rebirth",     cssClass: "deco-phoenix",        icon: "🔥", desc: "Mythic golden-crimson blazing phoenix corona" },
+    { id: "deco_v16_quantum",   category: "avatar", rarity: "mythic",    price: 39500, name: "Quantum Flux",        cssClass: "deco-quantum",        icon: "🧬", desc: "High-speed prismatic quantum field ring" },
+    { id: "deco_v16_eclipse",   category: "avatar", rarity: "vip",       price: 32000, vipOnly: true, name: "Eclipse Sovereign",   cssClass: "deco-eclipse-king", icon: "🌒", desc: "VIP obsidian and molten gold eclipse halo" },
+    { id: "deco_v16_omnigod",   category: "avatar", rarity: "vip",       price: 65000, vipOnly: true, name: "OmniHub Singularity", cssClass: "deco-omni-god",     icon: "♾️", desc: "Ultimate VIP hyper-prism spinning aura" },
+
+    // 6 New Banner Effects
+    { id: "eff_v16_cyber_rain", category: "effect", rarity: "rare",      price: 2900,  name: "Neon Synth Rain",     cssClass: "pe-cyber-rain",       icon: "🌧️", desc: "Cyan and neon pink cyberpunk rain lines" },
+    { id: "eff_v16_snowfall",   category: "effect", rarity: "epic",      price: 4800,  name: "Winter Snowfall",     cssClass: "pe-snowfall",         icon: "❄️", desc: "Gentle animated snowfall across your banner" },
+    { id: "eff_v16_storm",      category: "effect", rarity: "legendary", price: 13200, name: "Thunder Pulse",       cssClass: "pe-lightning-storm",  icon: "🌩️", desc: "Charged electric storm cloud glow" },
+    { id: "eff_v16_galaxy",     category: "effect", rarity: "legendary", price: 15500, name: "Cosmic Nebula",       cssClass: "pe-galaxy-dust",      icon: "🌌", desc: "Violet-rose stardust nebula field" },
+    { id: "eff_v16_holo",       category: "effect", rarity: "mythic",    price: 29000, name: "Hologram Scanlines",  cssClass: "pe-holo-scan",        icon: "📡", desc: "Sci-fi holographic CRT shimmer overlay" },
+    { id: "eff_v16_royalfire",  category: "effect", rarity: "vip",       price: 46000, vipOnly: true, name: "Imperial Phoenix Fire", cssClass: "pe-royal-fire", icon: "🔥", desc: "VIP golden-amber rising sovereign flames" },
+
+    // 6 New Nameplates
+    { id: "np_v16_mint",        category: "nameplate", rarity: "rare",      price: 2200,  name: "Hyper Mint Glow",   cssClass: "np-neon-mint",      icon: "🍃", desc: "Animated neon mint shimmer nameplate" },
+    { id: "np_v16_sunset",      category: "nameplate", rarity: "epic",      price: 5400,  name: "Synthwave Sunset",  cssClass: "np-sunset-wave",    icon: "🌇", desc: "Warm sunset gradient shifting nameplate" },
+    { id: "np_v16_electric",    category: "nameplate", rarity: "legendary", price: 12800, name: "Thunder Volt",      cssClass: "np-electric-blue",  icon: "⚡", desc: "High-voltage electric cyan-indigo name" },
+    { id: "np_v16_jade",        category: "nameplate", rarity: "legendary", price: 15000, name: "Jade Emperor",      cssClass: "np-emerald-foil",   icon: "🐉", desc: "Emerald and gold leaf imperial nameplate" },
+    { id: "np_v16_nebula",      category: "nameplate", rarity: "mythic",    price: 28500, name: "Cosmic Nebula",     cssClass: "np-cosmic-nebula",  icon: "🌌", desc: "Mythic deep-space violet-cyan shimmer" },
+    { id: "np_v16_omniprism",   category: "nameplate", rarity: "vip",       price: 52000, vipOnly: true, name: "OmniPrism Sovereign", cssClass: "np-omni-prism", icon: "♾️", desc: "VIP ultimate full-spectrum animated name" },
+
+    // 5 New Profile Card Themes
+    { id: "card_v16_sakura",    category: "card", rarity: "rare",      price: 3200,  name: "Sakura Midnight Card",   bg: "#1a0f19", border: "#f472b6", icon: "🌸", desc: "Velvet midnight pink blossom profile card" },
+    { id: "card_v16_synth",     category: "card", rarity: "epic",      price: 6800,  name: "Synthwave Horizon Card", bg: "#120c24", border: "#22d3ee", icon: "🌆", desc: "Retro-future ultraviolet card with cyan border" },
+    { id: "card_v16_jade",      category: "card", rarity: "legendary", price: 14000, name: "Emerald Jade Card",      bg: "#091b14", border: "#34d399", icon: "🐉", desc: "Polished imperial jade sanctuary surface" },
+    { id: "card_v16_nebula",    category: "card", rarity: "mythic",    price: 29500, name: "Deep Nebula Card",       bg: "#120b21", border: "#c084fc", icon: "🌌", desc: "Mythic starry cosmos profile casing" },
+    { id: "card_v16_omnigold",  category: "card", rarity: "vip",       price: 54000, vipOnly: true, name: "OmniHub Royal Gold", bg: "#17130a", border: "#fde047", icon: "👑", desc: "VIP sovereign obsidian and pure gold casing" },
+
+    // 5 New Profile & Chat Badges
+    { id: "bdg_v16_volt",       category: "badge", rarity: "rare",      price: 2100,  name: "Volt Striker",   icon: "⚡", badgeText: "VOLT",    color: "#38bdf8", desc: "Electric lightning striker crest" },
+    { id: "bdg_v16_ronin",      category: "badge", rarity: "epic",      price: 5600,  name: "Cyber Ronin",    icon: "⚔️", badgeText: "RONIN",   color: "#f43f5e", desc: "Blade master crest next to your name" },
+    { id: "bdg_v16_phoenix",    category: "badge", rarity: "legendary", price: 15000, name: "Phoenix Wing",   icon: "🔥", badgeText: "PHOENIX", color: "#fb923c", desc: "Legendary blazing phoenix insignia" },
+    { id: "bdg_v16_cosmos",     category: "badge", rarity: "mythic",    price: 33000, name: "Cosmic Walker",  icon: "🌌", badgeText: "COSMOS",  color: "#c084fc", desc: "Mythic intergalactic traveler emblem" },
+    { id: "bdg_v16_omega",      category: "badge", rarity: "vip",       price: 58000, vipOnly: true, name: "Omega Founder", icon: "♾️", badgeText: "OMEGA", color: "#fde047", desc: "Ultimate VIP infinite omega badge" }
+  ];
+
+  if (V16_FLAGS.decos && typeof COSMETICS_CATALOG !== "undefined" && Array.isArray(COSMETICS_CATALOG)) {
+    const existingIds = new Set(COSMETICS_CATALOG.map((c) => c.id));
+    for (const item of V16_NEW_DECORATIONS) {
+      if (!existingIds.has(item.id)) COSMETICS_CATALOG.push(item);
+    }
+  }
+
+  function v16OpenDecoPreviewModal(itemId) {
+    const item = typeof COSMETICS_CATALOG !== "undefined" ? COSMETICS_CATALOG.find((c) => c.id === itemId) : null;
+    if (!item || !state.profile) return;
+    const p = state.profile;
+    const previewUser = {
+      ...p,
+      equippedCosmetics: { ...(p.equippedCosmetics || {}), [item.category]: item.id }
+    };
+    const cardCosm = getEquippedCosmetic(previewUser, "card");
+    const effCosm = getEquippedCosmetic(previewUser, "effect");
+    const cardStyle = cardCosm ? `background-color:${cardCosm.bg};border:1.5px solid ${cardCosm.border};` : "";
+    openModal(`Live Preview: ${item.name}`, `
+      <div class="space-y-3 text-xs">
+        <div class="rad-md overflow-hidden border b-hair bg-2" style="${cardStyle}">
+          <div class="h-24 relative" style="background-color:${escapeHtml(previewUser.bannerColor || "#5865f2")};">
+            ${effCosm ? `<div class="absolute inset-0 ${effCosm.cssClass} pointer-events-none"></div>` : ""}
+          </div>
+          <div class="px-4 pb-4 -mt-9 relative">
+            <div class="p-1 rounded-full bg-2 inline-block">${renderUserAvatarHtml(previewUser, 64, 14, true, true)}</div>
+            <div class="mt-2 flex items-center gap-1.5 flex-wrap">
+              <span class="text-base font-bold t-1 ${getNameplateClass(previewUser)}">${escapeHtml(previewUser.displayName || previewUser.username)}</span>
+              ${renderUserBadgesHtml(previewUser)}
+            </div>
+            <div class="t-3 mt-0.5">@${escapeHtml(previewUser.username || "user")} • Preview Mode</div>
+            <p class="t-2 mt-2">${escapeHtml(item.desc || "")}</p>
+          </div>
+        </div>
+        <div class="flex items-center justify-between p-2.5 bg-2 border b-hair rad-sm">
+          <span class="t-2">Price: <strong style="color:#fbbf24;">🪙 ${item.price.toLocaleString()}</strong></span>
+          <button id="v16-prev-close" class="btn-accent px-3 py-1.5 font-semibold">Done</button>
+        </div>
+      </div>
+    `, "max-w-sm");
+    const cb = document.getElementById("v16-prev-close");
+    if (cb) cb.onclick = closeModal;
+  }
+  window.v16OpenDecoPreviewModal = v16OpenDecoPreviewModal;
+
+  /* -----------------------------------------------------------------------
+     2. UNIVERSAL OMNICOIN GIFTING (Withdraws Gifter -> Credits Receiver)
+        100% Compatible with current Firestore Rules!
+  ----------------------------------------------------------------------- */
+  let v16GiftBusy = false;
+
+  async function v16TransferOmniCoins(targetUid, rawAmount, note = "", postToChat = false) {
+    if (v16GiftBusy) throw new Error("A coin transfer is already in progress...");
+    if (!state.user || !state.profile) throw new Error("Please sign in first.");
+    const amt = Math.floor(Number(rawAmount) || 0);
+    if (!targetUid || targetUid === state.user.uid) throw new Error("Select a valid recipient (cannot gift yourself).");
+    if (amt < 1) throw new Error("Minimum gift is 1 OmniCoin.");
+
+    const receiver = state.usersMap[targetUid];
+    if (!receiver) throw new Error("Recipient user not found.");
+
+    v16GiftBusy = true;
+    try {
+      const myRef = doc(db, "users", state.user.uid);
+      const targetRef = doc(db, "users", targetUid);
+
+      // Verify live balance in Firestore to prevent negative balance or race conditions
+      const mySnap = await getDoc(myRef);
+      const liveCoins = Number(mySnap.exists() ? mySnap.data().coins : state.profile.coins) || 0;
+      if (liveCoins < amt) {
+        throw new Error(`Insufficient OmniCoins. You have 🪙 ${liveCoins.toLocaleString()}.`);
+      }
+
+      // Step 1: Withdraw from Gifter
+      await updateDoc(myRef, { coins: increment(-amt) });
+
+      // Step 2: Credit Receiver (STRICTLY ONLY 'coins' field to pass Firestore Rules!)
+      try {
+        await updateDoc(targetRef, { coins: increment(amt) });
+      } catch (creditErr) {
+        // Automatic Rollback if receiver update fails
+        await updateDoc(myRef, { coins: increment(amt) }).catch(() => {});
+        throw new Error("Transfer rolled back: " + (creditErr?.message || creditErr));
+      }
+
+      // Update local state immediately
+      state.profile.coins = Math.max(0, liveCoins - amt);
+      if (state.usersMap[state.user.uid]) state.usersMap[state.user.uid].coins = state.profile.coins;
+      if (state.usersMap[targetUid]) {
+        state.usersMap[targetUid].coins = (Number(state.usersMap[targetUid].coins) || 0) + amt;
+      }
+      renderUserBar();
+
+      // Step 3: Notify Receiver (allowed by users/{uid}/notifications create: if isNotBanned())
+      const myName = state.profile.displayName || state.profile.username || "Someone";
+      addDoc(collection(db, "users", targetUid, "notifications"), {
+        type: "coin_gift",
+        fromUid: state.user.uid,
+        fromName: myName,
+        amount: amt,
+        note: String(note || "").slice(0, 140),
+        read: false,
+        createdAt: serverTimestamp()
+      }).catch(() => {});
+
+      // Step 4: Optional Gift Receipt in current Chat/DM
+      if (postToChat) {
+        const ctx = typeof getChatContext === "function" ? getChatContext() : null;
+        if (ctx && ctx.colRef) {
+          const recvName = receiver.displayName || receiver.username || "User";
+          const marker = `[GIFT:${amt}:${recvName}${note ? ":" + note.replace(/[\[\]]/g, "") : ""}]`;
+          addDoc(ctx.colRef, {
+            authorId: state.user.uid,
+            text: `🎁 Gifted **${amt.toLocaleString()} OmniCoins** to @${receiver.username || recvName}!${note ? `\n> ${note}` : ""}`,
+            v16Gift: {
+              fromUid: state.user.uid,
+              fromName: myName,
+              toUid: targetUid,
+              toName: recvName,
+              amount: amt,
+              note: String(note || "").slice(0, 140),
+              marker
+            },
+            mediaUrl: "",
+            mediaType: "",
+            replyTo: null,
+            reactions: {},
+            pinned: false,
+            edited: false,
+            createdAt: serverTimestamp()
+          }).catch(() => {});
+          if (ctx.type === "dm") {
+            updateDoc(doc(db, "dms", ctx.id), {
+              lastMessage: `🎁 Gifted ${amt.toLocaleString()} OmniCoins!`,
+              lastSenderId: state.user.uid,
+              updatedAt: serverTimestamp()
+            }).catch(() => {});
+          }
+        }
+      }
+
+      return { amount: amt, receiver, newBalance: state.profile.coins };
+    } finally {
+      v16GiftBusy = false;
+    }
+  }
+
+  function openV16GiftCoinsModal(preselectedUid = "") {
+    if (!state.user || !state.profile) return showToast("Please sign in first", "error");
+    const myCoins = Number(state.profile.coins) || 0;
+    const allUsers = Object.values(state.usersMap || {})
+      .filter((u) => u && u.uid && u.uid !== state.user.uid)
+      .sort((a, b) => (a.displayName || a.username || "").localeCompare(b.displayName || b.username || ""));
+
+    let selectedUid = preselectedUid && state.usersMap[preselectedUid] ? preselectedUid : (allUsers[0]?.uid || "");
+    const inChat = Boolean(typeof getChatContext === "function" && getChatContext());
+
+    openModal("🎁 Gift OmniCoins", `
+      <div class="space-y-3 text-xs">
+        <div class="p-3 bg-2 border b-hair rad-md flex items-center justify-between">
+          <div>
+            <div class="text-[10.5px] uppercase tracking-wider t-3 font-bold">Your Available Balance</div>
+            <div class="text-base font-bold mt-0.5" style="color:#fbbf24;">🪙 ${myCoins.toLocaleString()}</div>
+          </div>
+          <span class="px-2 py-1 rounded-full text-[10px] font-bold" style="background:rgba(35,165,90,0.16);color:#4ade80;border:1px solid rgba(35,165,90,0.35);">Instant Transfer</span>
+        </div>
+
+        <div>
+          <label class="block font-medium t-2 mb-1">Find Recipient</label>
+          <input id="v16-gift-search" type="search" placeholder="Search name or @username..." class="w-full input-field px-3 py-1.5 mb-1.5" />
+          <select id="v16-gift-target" class="w-full input-field px-3 py-2 text-xs">
+            ${allUsers.map((u) => `
+              <option value="${escapeHtml(u.uid)}" ${u.uid === selectedUid ? "selected" : ""}>
+                ${escapeHtml(u.displayName || u.username)} (@${escapeHtml(u.username || "user")}) — 🪙 ${(Number(u.coins) || 0).toLocaleString()}
+              </option>
+            `).join("")}
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-medium t-2 mb-1">Amount to Withdraw &amp; Gift</label>
+          <input id="v16-gift-amount" type="number" min="1" max="${myCoins}" value="${Math.min(500, Math.max(1, myCoins))}" class="w-full input-field px-3 py-2 text-sm font-bold" />
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            ${[50, 100, 500, 1000, 2500, 5000, 10000].map((v) => `
+              <button type="button" data-v16-amt="${v}" class="btn-ghost border b-hair px-2 py-1 text-[11px] font-semibold" style="color:#fbbf24;">+${v.toLocaleString()}</button>
+            `).join("")}
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-medium t-2 mb-1">Gift Note (Optional)</label>
+          <input id="v16-gift-note" type="text" maxlength="120" placeholder="Enjoy these OmniCoins!" class="w-full input-field px-3 py-2" />
+        </div>
+
+        ${inChat ? `
+          <label class="flex items-center gap-2 cursor-pointer t-2">
+            <input id="v16-gift-announce" type="checkbox" checked />
+            <span>Drop a celebratory Gift Receipt card in current chat</span>
+          </label>
+        ` : ""}
+
+        <div id="v16-gift-preview" class="p-2.5 bg-0/60 border b-hair rad-sm text-[11px] t-2"></div>
+
+        <button id="v16-gift-submit" class="w-full btn-accent py-2.5 text-xs font-bold">🎁 Withdraw &amp; Send OmniCoins</button>
+      </div>
+    `, "max-w-md");
+
+    const selEl = document.getElementById("v16-gift-target");
+    const amtEl = document.getElementById("v16-gift-amount");
+    const srchEl = document.getElementById("v16-gift-search");
+    const prevEl = document.getElementById("v16-gift-preview");
+    const subBtn = document.getElementById("v16-gift-submit");
+
+    const updatePreview = () => {
+      const a = Math.floor(Number(amtEl.value) || 0);
+      const u = state.usersMap[selEl.value];
+      const rem = myCoins - a;
+      prevEl.innerHTML = u
+        ? `Withdraws <strong style="color:#f87171;">-${a.toLocaleString()} 🪙</strong> from you (remaining: <strong>${Math.max(0, rem).toLocaleString()}</strong>) &rarr; adds <strong style="color:#4ade80;">+${a.toLocaleString()} 🪙</strong> to <strong>${escapeHtml(u.displayName || u.username)}</strong>.`
+        : "Choose a recipient above.";
+      subBtn.disabled = !u || a < 1 || a > myCoins;
+    };
+    updatePreview();
+
+    amtEl.oninput = updatePreview;
+    selEl.onchange = updatePreview;
+    srchEl.oninput = () => {
+      const q = srchEl.value.trim().toLowerCase();
+      const filtered = allUsers.filter((u) =>
+        (u.displayName || "").toLowerCase().includes(q) || (u.username || "").toLowerCase().includes(q)
+      );
+      selEl.innerHTML = filtered.map((u) => `
+        <option value="${escapeHtml(u.uid)}">${escapeHtml(u.displayName || u.username)} (@${escapeHtml(u.username || "user")})</option>
+      `).join("");
+      updatePreview();
+    };
+    document.querySelectorAll("[data-v16-amt]").forEach((b) => {
+      b.onclick = () => {
+        amtEl.value = String(Math.min(myCoins, Number(b.dataset.v16Amt) || 0));
+        updatePreview();
+      };
+    });
+
+    subBtn.onclick = async () => {
+      const uid = selEl.value;
+      const amt = Math.floor(Number(amtEl.value) || 0);
+      const note = (document.getElementById("v16-gift-note")?.value || "").trim();
+      const announce = Boolean(document.getElementById("v16-gift-announce")?.checked);
+      subBtn.disabled = true;
+      subBtn.textContent = "Transferring...";
+      try {
+        const res = await v16TransferOmniCoins(uid, amt, note, announce);
+        closeModal();
+        showToast(`🎁 Sent ${res.amount.toLocaleString()} 🪙 to ${res.receiver.displayName || res.receiver.username}!`, "success");
+      } catch (err) {
+        showToast(err.message || "Gift failed", "error");
+        subBtn.disabled = false;
+        subBtn.textContent = "🎁 Withdraw & Send OmniCoins";
+      }
+    };
+  }
+  window.openV16GiftCoinsModal = openV16GiftCoinsModal;
+
+  // Real-time listener for incoming OmniCoin gift notifications
+  let v16NotifUnsub = null;
+  function v16BindGiftNotifications(uid) {
+    if (v16NotifUnsub) { try { v16NotifUnsub(); } catch {} v16NotifUnsub = null; }
+    if (!uid) return;
+    let firstSnap = true;
+    const seen = new Set();
+    v16NotifUnsub = onSnapshot(collection(db, "users", uid, "notifications"), (snap) => {
+      snap.forEach((d) => {
+        const data = d.data() || {};
+        if (data.type !== "coin_gift") return;
+        if (firstSnap) { seen.add(d.id); return; }
+        if (!seen.has(d.id) && !data.read) {
+          seen.add(d.id);
+          const amt = Number(data.amount) || 0;
+          showToast(`🎁 ${data.fromName || "Someone"} gifted you +${amt.toLocaleString()} OmniCoins!${data.note ? ` "${data.note}"` : ""}`, "success");
+          if (typeof playNotificationChime === "function") playNotificationChime();
+          updateDoc(doc(db, "users", uid, "notifications", d.id), { read: true }).catch(() => {});
+        }
+      });
+      firstSnap = false;
+    }, () => {});
+  }
+
+  /* -----------------------------------------------------------------------
+     3. TURBO UPLOAD ENGINE V2 (Fast WebP Compression + Speed HUD + Paste/Drop)
+  ----------------------------------------------------------------------- */
+  function v16FormatBytes(bytes) {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / 1048576).toFixed(2) + " MB";
+  }
+
+  async function v16FastOptimizeImage(file) {
+    if (!file || !file.type || !file.type.startsWith("image/") || file.type === "image/gif" || file.type === "image/svg+xml") {
+      return { file, savedPct: 0, origSize: file?.size || 0, newSize: file?.size || 0 };
+    }
+    if (file.size < 95000) {
+      return { file, savedPct: 0, origSize: file.size, newSize: file.size };
+    }
+    try {
+      const maxDim = (typeof isUserVip === "function" && isUserVip()) ? 1920 : 1280;
+      const bitmap = typeof createImageBitmap === "function"
+        ? await createImageBitmap(file)
+        : await new Promise((res, rej) => {
+            const img = new Image();
+            const u = URL.createObjectURL(file);
+            img.onload = () => { URL.revokeObjectURL(u); res(img); };
+            img.onerror = (e) => { URL.revokeObjectURL(u); rej(e); };
+            img.src = u;
+          });
+
+      let w = bitmap.width;
+      let h = bitmap.height;
+      if (w > maxDim || h > maxDim) {
+        const ratio = Math.min(maxDim / w, maxDim / h);
+        w = Math.max(1, Math.round(w * ratio));
+        h = Math.max(1, Math.round(h * ratio));
+      }
+
+      let blob = null;
+      if (typeof OffscreenCanvas !== "undefined") {
+        const oc = new OffscreenCanvas(w, h);
+        const ctx = oc.getContext("2d");
+        ctx.drawImage(bitmap, 0, 0, w, h);
+        try { blob = await oc.convertToBlob({ type: "image/webp", quality: 0.84 }); } catch {}
+        if (!blob) blob = await oc.convertToBlob({ type: "image/jpeg", quality: 0.84 });
+      } else {
+        const cv = document.createElement("canvas");
+        cv.width = w;
+        cv.height = h;
+        const ctx = cv.getContext("2d");
+        ctx.drawImage(bitmap, 0, 0, w, h);
+        blob = await new Promise((res) => cv.toBlob((b) => res(b), "image/webp", 0.84));
+        if (!blob) blob = await new Promise((res) => cv.toBlob((b) => res(b), "image/jpeg", 0.84));
+      }
+      if (bitmap.close) bitmap.close();
+
+      if (blob && blob.size > 0 && blob.size < file.size * 0.92) {
+        const ext = blob.type === "image/webp" ? ".webp" : ".jpg";
+        const baseName = (file.name || "image").replace(/\.[^.]+$/, "");
+        const optFile = new File([blob], baseName + ext, { type: blob.type });
+        const savedPct = Math.round((1 - blob.size / file.size) * 100);
+        return { file: optFile, savedPct, origSize: file.size, newSize: blob.size };
+      }
+    } catch {}
+    return { file, savedPct: 0, origSize: file.size, newSize: file.size };
+  }
+
+  function v16EnsureUploadHud() {
+    let hud = document.getElementById("v16-upload-hud");
+    if (!hud) {
+      hud = document.createElement("div");
+      hud.id = "v16-upload-hud";
+      document.body.appendChild(hud);
+    }
+    return hud;
+  }
+
+  if (V16_FLAGS.upload) {
+    try {
+      const __v16OrigUpload = uploadMedia;
+      uploadMedia = async function v16TurboUploadMedia(rawFile, onProgress) {
+        const hud = v16EnsureUploadHud();
+        const card = document.createElement("div");
+        card.className = "v16-up-card";
+        const fileName = escapeHtml((rawFile?.name || "media").slice(0, 30));
+        card.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;">
+            <strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">⚡ ${fileName}</strong>
+            <span class="v16-up-pct" style="font-weight:700;color:var(--accent);">Optimizing...</span>
+          </div>
+          <div class="oh-prog-track"><div class="oh-prog-fill v16-up-fill" style="width:12%;"></div></div>
+          <div class="v16-up-meta" style="margin-top:5px;font-size:10.5px;color:var(--text-3);display:flex;justify-content:space-between;gap:6px;">
+            <span>Turbo Compression</span><span></span>
+          </div>
+        `;
+        hud.appendChild(card);
+
+        const pctEl = card.querySelector(".v16-up-pct");
+        const fillEl = card.querySelector(".v16-up-fill");
+        const metaSpans = card.querySelectorAll(".v16-up-meta span");
+
+        const opt = await v16FastOptimizeImage(rawFile);
+        const workFile = opt.file;
+        if (opt.savedPct > 0) {
+          metaSpans[0].textContent = `${v16FormatBytes(opt.origSize)} → ${v16FormatBytes(opt.newSize)} (-${opt.savedPct}%)`;
+        } else {
+          metaSpans[0].textContent = v16FormatBytes(workFile?.size || 0);
+        }
+
+        const startedAt = performance.now();
+        const wrappedProgress = (pct) => {
+          const clamped = Math.max(5, Math.min(100, Number(pct) || 0));
+          pctEl.textContent = clamped + "%";
+          fillEl.style.width = clamped + "%";
+          const elapsedSec = Math.max(0.08, (performance.now() - startedAt) / 1000);
+          const sentBytes = ((workFile?.size || 0) * clamped) / 100;
+          const speed = sentBytes / elapsedSec;
+          metaSpans[1].textContent = `${v16FormatBytes(speed)}/s`;
+          if (typeof onProgress === "function") onProgress(clamped);
+        };
+
+        let lastErr = null;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const result = await __v16OrigUpload(workFile, wrappedProgress);
+            pctEl.textContent = "Done ✓";
+            pctEl.style.color = "#4ade80";
+            fillEl.style.width = "100%";
+            setTimeout(() => card.remove(), 1800);
+            return result;
+          } catch (err) {
+            lastErr = err;
+            if (attempt === 0) {
+              pctEl.textContent = "Retrying...";
+              await new Promise((r) => setTimeout(r, 450));
+            }
+          }
+        }
+
+        // Fast fallback for images if cloud host failed
+        if (workFile && workFile.type && workFile.type.startsWith("image/") && typeof compressImageToDataUrl === "function") {
+          try {
+            const fb = await compressImageToDataUrl(workFile);
+            pctEl.textContent = "Saved ✓";
+            pctEl.style.color = "#4ade80";
+            fillEl.style.width = "100%";
+            setTimeout(() => card.remove(), 1800);
+            return fb;
+          } catch {}
+        }
+
+        pctEl.textContent = "Failed";
+        pctEl.style.color = "#f87171";
+        setTimeout(() => card.remove(), 2600);
+        throw lastErr;
+      };
+    } catch (_) {}
+
+    // Paste (Ctrl+V) and Drag-and-Drop anywhere in chat to upload instantly
+    async function v16AttachFileToChat(file) {
+      const ctx = typeof getChatContext === "function" ? getChatContext() : null;
+      if (!ctx || !file) return;
+      try {
+        const res = await uploadMedia(file);
+        state.pendingAttachment = { url: res.url, mediaType: res.mediaType || (file.type.startsWith("video/") ? "video" : "image") };
+        const preview = document.getElementById("chat-attach-preview");
+        if (preview) {
+          preview.classList.remove("hidden");
+          preview.innerHTML = `
+            <div class="flex items-center justify-between gap-2 p-2 bg-1 border b-hair rad-sm text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                ${state.pendingAttachment.mediaType === "image"
+                  ? `<img src="${escapeHtml(res.url)}" class="w-10 h-10 object-cover rad-sm" />`
+                  : `<span>🎬</span>`}
+                <span class="truncate t-1 font-medium">${escapeHtml(file.name || "Attachment ready")}</span>
+              </div>
+              <button type="button" id="v16-clear-att" class="btn-ghost px-2 py-1 text-xs" style="color:var(--danger);">Remove</button>
+            </div>
+          `;
+          const clr = document.getElementById("v16-clear-att");
+          if (clr) clr.onclick = () => { state.pendingAttachment = null; preview.classList.add("hidden"); preview.innerHTML = ""; };
+        }
+        showToast("⚡ Ready to send!", "success");
+      } catch (err) {
+        showToast(err.message || "Upload failed", "error");
+      }
+    }
+
+    document.addEventListener("paste", (ev) => {
+      const items = ev.clipboardData?.items;
+      if (!items || !state.user) return;
+      const ctx = typeof getChatContext === "function" ? getChatContext() : null;
+      if (!ctx) return;
+      for (const it of items) {
+        if (it.kind === "file" && (it.type.startsWith("image/") || it.type.startsWith("video/"))) {
+          const f = it.getAsFile();
+          if (f) {
+            ev.preventDefault();
+            v16AttachFileToChat(f);
+            break;
+          }
+        }
+      }
+    });
+
+    document.addEventListener("dragover", (ev) => {
+      if (ev.dataTransfer && Array.from(ev.dataTransfer.types || []).includes("Files")) {
+        const mv = document.getElementById("main-view");
+        if (mv && mv.contains(ev.target)) {
+          ev.preventDefault();
+          mv.classList.add("v12-drop-highlight");
+        }
+      }
+    });
+    document.addEventListener("dragleave", () => {
+      const mv = document.getElementById("main-view");
+      if (mv) mv.classList.remove("v12-drop-highlight");
+    });
+    document.addEventListener("drop", (ev) => {
+      const mv = document.getElementById("main-view");
+      if (mv) mv.classList.remove("v12-drop-highlight");
+      const file = ev.dataTransfer?.files?.[0];
+      if (!file || !mv || !mv.contains(ev.target)) return;
+      const ctx = typeof getChatContext === "function" ? getChatContext() : null;
+      if (!ctx) return;
+      ev.preventDefault();
+      v16AttachFileToChat(file);
+    });
+  }
+
+  /* -----------------------------------------------------------------------
+     4. DISCORD FEATURES: QUICK SWITCHER, THREADS, EMOJI PICKER, SLASH CMDS,
+        FORWARD, RICH PRESENCE, SOUNDBOARD, USER NOTES, SHORTCUTS
+  ----------------------------------------------------------------------- */
+
+  // 4A. Quick Switcher (Ctrl+K / Cmd+K)
+  function openV16QuickSwitcher() {
+    if (!state.user) return;
+    openModal("Quick Switcher (Ctrl+K)", `
+      <div class="space-y-2.5 text-xs">
+        <input id="v16-qs-input" type="text" placeholder="Jump to @user, #channel, server, or action..." class="w-full input-field px-3 py-2 text-sm" autocomplete="off" />
+        <div id="v16-qs-list" class="max-h-[55vh] overflow-y-auto space-y-1"></div>
+      </div>
+    `, "max-w-md");
+
+    const input = document.getElementById("v16-qs-input");
+    const listEl = document.getElementById("v16-qs-list");
+    let activeIdx = 0;
+    let currentItems = [];
+
+    function buildItems(q) {
+      const items = [];
+      const myServers = (state.servers || []).filter((s) =>
+        (s.members || []).includes(state.user.uid) || s.ownerId === state.user.uid || state.isAdmin
+      );
+      myServers.forEach((s) => items.push({
+        icon: "🏠", label: s.name, sub: "Server",
+        run: () => { closeModal(); openServer(s.id); }
+      }));
+      (state.channels || []).forEach((c) => items.push({
+        icon: c.type === "voice" ? "🔊" : "#", label: c.name, sub: "Channel in current server",
+        run: () => { closeModal(); selectChannel(c.id); }
+      }));
+      Object.values(state.usersMap || {}).forEach((u) => {
+        if (u.uid === state.user.uid) return;
+        items.push({
+          icon: "💬", label: u.displayName || u.username, sub: `@${u.username || "user"} • Direct Message`,
+          run: () => { closeModal(); startDmWithUser(u.uid); }
+        });
+      });
+      items.push(
+        { icon: "🎁", label: "Gift OmniCoins", sub: "Withdraw & send OmniCoins to any user", run: () => { closeModal(); openV16GiftCoinsModal(); } },
+        { icon: "🎮", label: "Set Discord Rich Presence", sub: "Playing / Listening / Watching / Streaming", run: () => { closeModal(); openV16ActivityModal(); } },
+        { icon: "💎", label: "Decoration Shop (88+ Items)", sub: "Browse frames, effects, nameplates & badges", run: () => { closeModal(); navigate("shop"); } },
+        { icon: "👑", label: "VIP Club", sub: "View VIP perks & balance", run: () => { closeModal(); navigate("vip"); } },
+        { icon: "⌨️", label: "Keyboard Shortcuts & Slash Commands", sub: "View all shortcuts", run: () => { closeModal(); openV16ShortcutsModal(); } }
+      );
+
+      if (!q) return items.slice(0, 14);
+      const ql = q.toLowerCase().replace(/^[@#]/, "");
+      return items.filter((it) =>
+        it.label.toLowerCase().includes(ql) || it.sub.toLowerCase().includes(ql)
+      ).slice(0, 18);
+    }
+
+    function renderList() {
+      currentItems = buildItems(input.value.trim());
+      if (activeIdx >= currentItems.length) activeIdx = 0;
+      listEl.innerHTML = currentItems.length === 0
+        ? `<div class="text-center t-3 py-6">No matches found.</div>`
+        : currentItems.map((it, idx) => `
+            <button data-qs-idx="${idx}" class="w-full px-3 py-2 rad-sm flex items-center justify-between gap-2 text-left ${idx === activeIdx ? "btn-accent" : "btn-ghost"}">
+              <span class="flex items-center gap-2 min-w-0">
+                <span>${it.icon}</span>
+                <span class="font-semibold truncate">${escapeHtml(it.label)}</span>
+              </span>
+              <span class="text-[10.5px] opacity-75 shrink-0">${escapeHtml(it.sub)}</span>
+            </button>
+          `).join("");
+      listEl.querySelectorAll("[data-qs-idx]").forEach((b) => {
+        b.onclick = () => { const it = currentItems[Number(b.dataset.qsIdx)]; if (it) it.run(); };
+      });
+    }
+
+    input.oninput = () => { activeIdx = 0; renderList(); };
+    input.onkeydown = (e) => {
+      if (e.key === "ArrowDown") { e.preventDefault(); activeIdx = (activeIdx + 1) % Math.max(1, currentItems.length); renderList(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); activeIdx = (activeIdx - 1 + Math.max(1, currentItems.length)) % Math.max(1, currentItems.length); renderList(); }
+      else if (e.key === "Enter" && currentItems[activeIdx]) { e.preventDefault(); currentItems[activeIdx].run(); }
+    };
+    renderList();
+    setTimeout(() => input.focus(), 30);
+  }
+  window.openV16QuickSwitcher = openV16QuickSwitcher;
+
+  // 4B. Discord Rich Presence (Activity Status)
+  function openV16ActivityModal() {
+    if (!state.user || !state.profile) return;
+    const cur = state.profile.activity || { type: "Playing", name: "" };
+    openModal("🎮 Set Discord Rich Presence", `
+      <div class="space-y-3 text-xs">
+        <p class="t-3">Show what you are playing, listening to, or watching on your profile and member list.</p>
+        <div>
+          <label class="block font-medium t-2 mb-1">Activity Type</label>
+          <select id="v16-act-type" class="w-full input-field px-3 py-2">
+            ${["Playing", "Listening to", "Watching", "Streaming", "Coding", "Competing in"].map((t) =>
+              `<option value="${t}" ${cur.type === t ? "selected" : ""}>${t}</option>`
+            ).join("")}
+          </select>
+        </div>
+        <div>
+          <label class="block font-medium t-2 mb-1">Activity Name</label>
+          <input id="v16-act-name" type="text" maxlength="60" value="${escapeHtml(cur.name || "")}" placeholder="e.g. Minecraft, Spotify, OmniHub..." class="w-full input-field px-3 py-2" />
+        </div>
+        <div class="flex gap-2">
+          <button id="v16-act-clear" class="btn-ghost border b-hair px-3 py-2 font-medium">Clear</button>
+          <button id="v16-act-save" class="flex-1 btn-accent py-2 font-semibold">Save Activity</button>
+        </div>
+      </div>
+    `, "max-w-sm");
+
+    document.getElementById("v16-act-clear").onclick = async () => {
+      await updateDoc(doc(db, "users", state.user.uid), { activity: null, customStatus: "" }).catch(() => {});
+      closeModal();
+      showToast("Activity cleared");
+    };
+    document.getElementById("v16-act-save").onclick = async () => {
+      const type = document.getElementById("v16-act-type").value;
+      const name = document.getElementById("v16-act-name").value.trim();
+      const iconMap = { Playing: "🎮", "Listening to": "🎵", Watching: "📺", Streaming: "🔴", Coding: "💻", "Competing in": "🏆" };
+      const display = name ? `${iconMap[type] || "✨"} ${type} ${name}` : "";
+      await updateDoc(doc(db, "users", state.user.uid), {
+        activity: name ? { type, name, updatedAt: Date.now() } : null,
+        customStatus: display
+      }).catch((e) => showToast(e.message, "error"));
+      closeModal();
+      showToast(name ? `Status set: ${display}` : "Activity cleared", "success");
+    };
+  }
+  window.openV16ActivityModal = openV16ActivityModal;
+
+  // 4C. Keyboard Shortcuts & Slash Commands Guide
+  function openV16ShortcutsModal() {
+    openModal("⌨️ Discord Shortcuts & Slash Commands", `
+      <div class="space-y-4 text-xs">
+        <div>
+          <div class="text-[10.5px] font-bold uppercase tracking-wider t-3 mb-2">Keyboard Shortcuts</div>
+          <div class="space-y-1.5">
+            ${[
+              ["Ctrl / ⌘ + K", "Open Quick Switcher (jump to channels, DMs, actions)"],
+              ["Ctrl / ⌘ + /", "Open this Shortcuts & Commands guide"],
+              ["↑ (empty chat)", "Quick-edit your most recent message"],
+              ["Ctrl + B / I / E", "Format Bold, Italic, or Inline Code in chat"],
+              ["Ctrl + V", "Instant Turbo Upload pasted screenshot/image"],
+              ["Esc", "Close open modal, drawer, or popover"]
+            ].map(([k, d]) => `
+              <div class="flex items-center justify-between gap-2 p-2 bg-2 border b-hair rad-sm">
+                <code class="md-inline-code">${k}</code>
+                <span class="t-2 text-right">${d}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+        <div>
+          <div class="text-[10.5px] font-bold uppercase tracking-wider t-3 mb-2">Chat Slash Commands</div>
+          <div class="space-y-1.5">
+            ${[
+              ["/gift @user 500 [note]", "Withdraw & gift OmniCoins + post receipt"],
+              ["/roll [100]", "Roll a random dice number"],
+              ["/coinflip", "Flip a coin (Heads or Tails)"],
+              ["/shrug [text]", "Append ¯\\_(ツ)_/¯"],
+              ["/tableflip [text]", "Append (╯°□°)╯︵ ┻━┻"],
+              ["/me <action>", "Send an italicized action message"],
+              ["/spoiler <text>", "Send hidden clickable ||spoiler|| text"],
+              ["/status playing <game>", "Update Discord Rich Presence"]
+            ].map(([c, d]) => `
+              <div class="flex items-center justify-between gap-2 p-2 bg-2 border b-hair rad-sm">
+                <code class="md-inline-code">${c}</code>
+                <span class="t-2 text-right">${d}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      </div>
+    `, "max-w-md");
+  }
+  window.openV16ShortcutsModal = openV16ShortcutsModal;
+
+  // 4D. Slide-Over Message Threads Drawer
+  let v16ActiveThreadRootId = null;
+
+  function v16EnsureThreadDrawer() {
+    let el = document.getElementById("v16-thread-drawer");
+    if (!el) {
+      el = document.createElement("aside");
+      el.id = "v16-thread-drawer";
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+
+  function openV16Thread(rootMsgId) {
+    const rootMsg = (state.messages || []).find((m) => m.id === rootMsgId);
+    const ctx = typeof getChatContext === "function" ? getChatContext() : null;
+    if (!rootMsg || !ctx) return;
+    v16ActiveThreadRootId = rootMsgId;
+    const drawer = v16EnsureThreadDrawer();
+    drawer.classList.add("open");
+    renderV16ThreadDrawer();
+  }
+
+  function closeV16Thread() {
+    v16ActiveThreadRootId = null;
+    const drawer = document.getElementById("v16-thread-drawer");
+    if (drawer) drawer.classList.remove("open");
+  }
+
+  function renderV16ThreadDrawer() {
+    const drawer = document.getElementById("v16-thread-drawer");
+    if (!drawer || !v16ActiveThreadRootId) return;
+    const rootMsg = (state.messages || []).find((m) => m.id === v16ActiveThreadRootId);
+    const ctx = typeof getChatContext === "function" ? getChatContext() : null;
+    if (!rootMsg || !ctx) { closeV16Thread(); return; }
+
+    const rootAuthor = state.usersMap[rootMsg.authorId];
+    const replies = (state.messages || []).filter((m) => m.threadParentId === v16ActiveThreadRootId);
+
+    drawer.innerHTML = `
+      <div class="h-[52px] px-4 border-b b-hair flex items-center justify-between gap-2 shrink-0 bg-0">
+        <div class="min-w-0">
+          <div class="text-xs font-bold t-1 truncate">🧵 Thread (${replies.length})</div>
+          <div class="text-[10.5px] t-3 truncate">${escapeHtml(ctx.title)}</div>
+        </div>
+        <button id="v16-th-close" class="btn-ghost p-1.5 text-sm">✕</button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-3 space-y-3">
+        <div class="p-3 bg-2 border b-strong rad-md text-xs">
+          <div class="flex items-center gap-2 mb-1.5">
+            ${renderUserAvatarHtml(rootAuthor, 26, 8, false, false)}
+            <span class="font-bold t-1 ${getNameplateClass(rootAuthor)}">${escapeHtml(rootAuthor?.displayName || rootAuthor?.username || "User")}</span>
+            <span class="text-[10px] t-3">${formatTime(rootMsg.createdAt)}</span>
+          </div>
+          <div class="t-1 break-words">${renderMarkdown(rootMsg.text || "[Attachment]")}</div>
+        </div>
+        <div class="text-[10px] font-bold uppercase tracking-wider t-3 px-1">Replies — ${replies.length}</div>
+        <div class="space-y-2">
+          ${replies.length === 0
+            ? `<div class="text-center t-3 text-xs py-6">No thread replies yet. Start the discussion below!</div>`
+            : replies.map((r) => {
+                const a = state.usersMap[r.authorId];
+                return `
+                  <div class="p-2.5 bg-2/70 border b-hair rad-sm text-xs">
+                    <div class="flex items-center gap-2 mb-1">
+                      ${renderUserAvatarHtml(a, 22, 7, false, false)}
+                      <span class="font-semibold t-1 ${getNameplateClass(a)}">${escapeHtml(a?.displayName || a?.username || "User")}</span>
+                      <span class="text-[10px] t-3">${formatTime(r.createdAt)}</span>
+                    </div>
+                    <div class="t-2 break-words pl-7">${renderMarkdown(r.text || "")}</div>
+                  </div>
+                `;
+              }).join("")}
+        </div>
+      </div>
+      <form id="v16-th-form" class="p-3 border-t b-hair bg-0 flex gap-2 shrink-0">
+        <input id="v16-th-input" type="text" placeholder="Reply in thread..." class="flex-1 input-field px-3 py-2 text-xs" />
+        <button type="submit" class="btn-accent px-3.5 py-2 text-xs font-semibold">Reply</button>
+      </form>
+    `;
+
+    document.getElementById("v16-th-close").onclick = closeV16Thread;
+    document.getElementById("v16-th-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("v16-th-input");
+      const txt = inp.value.trim();
+      if (!txt) return;
+      inp.value = "";
+      try {
+        await addDoc(ctx.colRef, {
+          authorId: state.user.uid,
+          text: txt,
+          threadParentId: v16ActiveThreadRootId,
+          replyTo: { id: rootMsg.id, authorName: rootAuthor?.displayName || rootAuthor?.username || "User", text: (rootMsg.text || "").slice(0, 70) },
+          mediaUrl: "",
+          mediaType: "",
+          reactions: {},
+          pinned: false,
+          edited: false,
+          createdAt: serverTimestamp()
+        });
+        awardCoins(5);
+      } catch (err) {
+        showToast("Thread reply failed: " + err.message, "error");
+      }
+    };
+  }
+
+  // 4E. Full Categorized Emoji Reaction Picker
+  const V16_EMOJI_CATS = {
+    "Top": ["👍","❤️","😂","🔥","😮","🎉","💯","✨","👏","🙌","💀","😭","🤯","👀","🫡","🫶","🤝","👑","💎","🚀","⚡"],
+    "Faces": ["😀","😁","🥹","😎","🤩","🥳","😇","🤔","🤨","😏","😴","🥵","🥶","😱","😤","😈","👻","🤡","💩","🤖","👾"],
+    "Games": ["🎮","🕹️","🏆","🥇","🎯","🎲","🃏","⚔️","🛡️","🐉","🔥","💥","🌟","🎵","🎧","🎬","🍿","☕","🍕","🍔","🎁"]
+  };
+
+  function openV16ReactPicker(msgId, anchorBtn) {
+    let pop = document.getElementById("v16-react-picker");
+    if (!pop) {
+      pop = document.createElement("div");
+      pop.id = "v16-react-picker";
+      document.body.appendChild(pop);
+    }
+    const ctx = typeof getChatContext === "function" ? getChatContext() : null;
+    if (!ctx) return;
+
+    let activeCat = "Top";
+    const renderPop = () => {
+      pop.innerHTML = `
+        <div class="flex items-center justify-between gap-1 mb-2 pb-1.5 border-b b-hair">
+          <div class="flex gap-1">
+            ${Object.keys(V16_EMOJI_CATS).map((c) => `
+              <button type="button" data-rcat="${c}" class="px-2 py-0.5 rad-sm text-[11px] font-semibold ${activeCat === c ? "btn-accent" : "btn-ghost"}">${c}</button>
+            `).join("")}
+          </div>
+          <button type="button" id="v16-rp-x" class="btn-ghost px-1.5 text-xs">✕</button>
+        </div>
+        <div class="v16-react-grid">
+          ${V16_EMOJI_CATS[activeCat].map((em) => `<button type="button" data-rem="${em}">${em}</button>`).join("")}
+        </div>
+      `;
+      pop.querySelectorAll("[data-rcat]").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); activeCat = b.dataset.rcat; renderPop(); }; });
+      document.getElementById("v16-rp-x").onclick = () => pop.classList.remove("open");
+      pop.querySelectorAll("[data-rem]").forEach((b) => {
+        b.onclick = async () => {
+          const emoji = b.dataset.rem;
+          pop.classList.remove("open");
+          const msg = (state.messages || []).find((m) => m.id === msgId);
+          if (!msg) return;
+          const curUsers = Array.isArray(msg.reactions?.[emoji]) ? msg.reactions[emoji] : [];
+          const has = curUsers.includes(state.user.uid);
+          const msgRef = ctx.type === "dm"
+            ? doc(db, "dms", ctx.id, "messages", msgId)
+            : doc(db, "servers", ctx.serverId, "channels", ctx.id, "messages", msgId);
+          try {
+            await updateDoc(msgRef, {
+              [`reactions.${emoji}`]: has ? arrayRemove(state.user.uid) : arrayUnion(state.user.uid)
+            });
+          } catch (err) {
+            showToast("Reaction failed: " + err.message, "error");
+          }
+        };
+      });
+    };
+    renderPop();
+
+    const rect = anchorBtn.getBoundingClientRect();
+    pop.style.left = Math.max(10, Math.min(window.innerWidth - 305, rect.left - 180)) + "px";
+    pop.style.top = Math.max(10, Math.min(window.innerHeight - 250, rect.bottom + 6)) + "px";
+    pop.classList.add("open");
+  }
+
+  // 4F. Forward Message Modal
+  function openV16ForwardModal(msgId) {
+    const msg = (state.messages || []).find((m) => m.id === msgId);
+    if (!msg) return;
+    const author = state.usersMap[msg.authorId];
+    const dms = state.dms || [];
+    const chs = (state.channels || []).filter((c) => (c.type || "text") !== "voice");
+
+    openModal("↪️ Forward Message", `
+      <div class="space-y-3 text-xs">
+        <div class="p-2.5 bg-2 border b-hair rad-sm">
+          <div class="font-semibold t-1 mb-0.5">${escapeHtml(author?.displayName || "User")}</div>
+          <div class="t-2 truncate">${escapeHtml(msg.text || "[Attachment]")}</div>
+        </div>
+        <div>
+          <label class="block font-medium t-2 mb-1">Choose Destination</label>
+          <select id="v16-fwd-dest" class="w-full input-field px-3 py-2">
+            ${dms.map((dm) => {
+              const otherId = (dm.participants || []).find((id) => id !== state.user.uid) || state.user.uid;
+              const o = state.usersMap[otherId];
+              return `<option value="dm:${dm.id}">💬 DM: ${escapeHtml(o?.displayName || o?.username || "User")}</option>`;
+            }).join("")}
+            ${chs.map((c) => `<option value="ch:${state.activeServerId}:${c.id}"># ${escapeHtml(c.name)}</option>`).join("")}
+          </select>
+        </div>
+        <button id="v16-fwd-send" class="w-full btn-accent py-2 font-semibold">Forward Now</button>
+      </div>
+    `, "max-w-sm");
+
+    document.getElementById("v16-fwd-send").onclick = async () => {
+      const val = document.getElementById("v16-fwd-dest").value;
+      if (!val) return;
+      const parts = val.split(":");
+      const targetCol = parts[0] === "dm"
+        ? collection(db, "dms", parts[1], "messages")
+        : collection(db, "servers", parts[1], "channels", parts[2], "messages");
+      const fwdText = `↪️ *Forwarded from ${author?.displayName || author?.username || "User"}:*\n> ${(msg.text || "").replace(/\n/g, "\n> ")}`;
+      try {
+        await addDoc(targetCol, {
+          authorId: state.user.uid,
+          text: fwdText,
+          mediaUrl: msg.mediaUrl || "",
+          mediaType: msg.mediaType || "",
+          replyTo: null,
+          reactions: {},
+          pinned: false,
+          edited: false,
+          createdAt: serverTimestamp()
+        });
+        if (parts[0] === "dm") {
+          await updateDoc(doc(db, "dms", parts[1]), {
+            lastMessage: "↪️ Forwarded a message",
+            lastSenderId: state.user.uid,
+            updatedAt: serverTimestamp()
+          }).catch(() => {});
+        }
+        closeModal();
+        showToast("Message forwarded!", "success");
+      } catch (err) {
+        showToast("Forward failed: " + err.message, "error");
+      }
+    };
+  }
+
+  // 4G. Synthesized Discord Voice Soundboard (Web Audio API — zero broken links)
+  function v16PlaySoundboard(kind) {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+      const playTone = (freq, start, dur, type = "sawtooth", vol = 0.08) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now + start);
+        g.gain.setValueAtTime(0.001, now + start);
+        g.gain.exponentialRampToValueAtTime(vol, now + start + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now + start); osc.stop(now + start + dur + 0.02);
+      };
+      if (kind === "airhorn") {
+        [0, 0.14, 0.28].forEach((t) => { playTone(440, t, 0.13, "sawtooth", 0.07); playTone(554, t, 0.13, "sawtooth", 0.06); });
+        playTone(440, 0.44, 0.45, "sawtooth", 0.08); playTone(554, 0.44, 0.45, "sawtooth", 0.07);
+      } else if (kind === "rimshot") {
+        playTone(140, 0, 0.11, "triangle", 0.12);
+        playTone(120, 0.14, 0.11, "triangle", 0.12);
+        playTone(900, 0.28, 0.3, "square", 0.04);
+      } else if (kind === "levelup") {
+        [523, 659, 784, 1046].forEach((f, i) => playTone(f, i * 0.08, 0.18, "triangle", 0.08));
+      } else if (kind === "victory") {
+        [392, 523, 659, 784, 659, 1046].forEach((f, i) => playTone(f, i * 0.09, 0.22, "sine", 0.09));
+      }
+      setTimeout(() => ctx.close().catch(() => {}), 1400);
+    } catch {}
+  }
+
+  // 4H. Slash Commands Interceptor on Chat Submit
+  if (V16_FLAGS.discord || V16_FLAGS.gift) {
+    document.addEventListener("submit", async (ev) => {
+      const form = ev.target;
+      if (!form || !form.querySelector) return;
+      const input = form.querySelector("#chat-input") || form.querySelector("textarea, input[type='text']");
+      if (!input || input.id !== "chat-input") return;
+      const raw = (input.value || "").trim();
+      if (!raw.startsWith("/")) return;
+
+      const parts = raw.split(/\s+/);
+      const cmd = parts[0].toLowerCase();
+      const rest = raw.slice(cmd.length).trim();
+
+      if (cmd === "/gift" && V16_FLAGS.gift) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        if (parts.length < 3) {
+          openV16GiftCoinsModal();
+          input.value = "";
+          return;
+        }
+        const handle = parts[1].replace(/^@/, "").toLowerCase();
+        const amt = Math.floor(Number(parts[2]) || 0);
+        const note = parts.slice(3).join(" ");
+        const target = Object.values(state.usersMap || {}).find((u) =>
+          u.uid !== state.user.uid && ((u.username || "").toLowerCase() === handle || (u.displayName || "").toLowerCase() === handle)
+        );
+        if (!target) return showToast(`User "@${handle}" not found`, "error");
+        input.value = "";
+        try {
+          const res = await v16TransferOmniCoins(target.uid, amt, note, true);
+          showToast(`🎁 Gifted ${res.amount.toLocaleString()} 🪙 to ${res.receiver.displayName || res.receiver.username}!`, "success");
+        } catch (err) {
+          showToast(err.message || "Gift failed", "error");
+        }
+        return;
+      }
+
+      if (!V16_FLAGS.discord) return;
+
+      if (cmd === "/help") {
+        ev.preventDefault(); ev.stopImmediatePropagation();
+        input.value = "";
+        openV16ShortcutsModal();
+      } else if (cmd === "/status") {
+        ev.preventDefault(); ev.stopImmediatePropagation();
+        input.value = "";
+        if (!rest) { openV16ActivityModal(); return; }
+        const verbRaw = (parts[1] || "playing").toLowerCase();
+        const map = { playing: "Playing", listening: "Listening to", watching: "Watching", streaming: "Streaming", coding: "Coding" };
+        const type = map[verbRaw] || "Playing";
+        const name = map[verbRaw] ? parts.slice(2).join(" ") : rest;
+        const iconMap = { Playing: "🎮", "Listening to": "🎵", Watching: "📺", Streaming: "🔴", Coding: "💻" };
+        const disp = name ? `${iconMap[type] || "✨"} ${type} ${name}` : "";
+        await updateDoc(doc(db, "users", state.user.uid), {
+          activity: name ? { type, name, updatedAt: Date.now() } : null,
+          customStatus: disp
+        }).catch(() => {});
+        showToast(disp ? `Rich Presence: ${disp}` : "Cleared Rich Presence", "success");
+      } else if (cmd === "/shrug") {
+        input.value = (rest ? rest + " " : "") + "¯\\_(ツ)_/¯";
+      } else if (cmd === "/tableflip") {
+        input.value = (rest ? rest + " " : "") + "(╯°□°)╯︵ ┻━┻";
+      } else if (cmd === "/unflip") {
+        input.value = (rest ? rest + " " : "") + "┬─┬ノ( º _ ºノ)";
+      } else if (cmd === "/me" && rest) {
+        input.value = `*${rest}*`;
+      } else if (cmd === "/spoiler" && rest) {
+        input.value = `||${rest}||`;
+      } else if (cmd === "/roll") {
+        const max = Math.max(2, Math.min(1000000, Math.floor(Number(parts[1]) || 100)));
+        const rolled = 1 + Math.floor(Math.random() * max);
+        input.value = `🎲 Rolled a **${rolled}** (1–${max})`;
+      } else if (cmd === "/coinflip") {
+        const side = Math.random() < 0.5 ? "🪙 **Heads!**" : "🪙 **Tails!**";
+        input.value = `Coin Flip: ${side}`;
+      }
+    }, true);
+  }
+
+  // 4I. Global Discord Hotkeys (Ctrl+K, Ctrl+/, Esc, Up-Arrow Quick Edit, Ctrl+B/I/E)
+  document.addEventListener("keydown", (ev) => {
+    if (!state.user) return;
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k" && V16_FLAGS.discord) {
+      ev.preventDefault();
+      openV16QuickSwitcher();
+      return;
+    }
+    if ((ev.ctrlKey || ev.metaKey) && ev.key === "/" && V16_FLAGS.discord) {
+      ev.preventDefault();
+      openV16ShortcutsModal();
+      return;
+    }
+    if (ev.key === "Escape") {
+      const tp = document.getElementById("v16-tools-popover");
+      if (tp) tp.classList.remove("open");
+      const rp = document.getElementById("v16-react-picker");
+      if (rp) rp.classList.remove("open");
+      closeV16Thread();
+      v16CloseMobileRightPanel();
+      return;
+    }
+
+    const active = document.activeElement;
+    if (active && active.id === "chat-input" && V16_FLAGS.discord) {
+      // Up-Arrow to quick-edit last own message
+      if (ev.key === "ArrowUp" && !active.value.trim()) {
+        const myMsgs = (state.messages || []).filter((m) => m.authorId === state.user.uid && !m.deleted);
+        const last = myMsgs[myMsgs.length - 1];
+        if (last) {
+          const editBtn = document.querySelector(`[data-edit-msg="${last.id}"], [data-msg-edit="${last.id}"]`);
+          if (editBtn) {
+            ev.preventDefault();
+            editBtn.click();
+          }
+        }
+      }
+      // Formatting hotkeys Ctrl+B / Ctrl+I / Ctrl+E
+      if ((ev.ctrlKey || ev.metaKey) && ["b", "i", "e"].includes(ev.key.toLowerCase())) {
+        const wrap = ev.key.toLowerCase() === "b" ? "**" : ev.key.toLowerCase() === "i" ? "*" : "`";
+        const s = active.selectionStart || 0;
+        const e = active.selectionEnd || 0;
+        if (e > s) {
+          ev.preventDefault();
+          const val = active.value;
+          active.value = val.slice(0, s) + wrap + val.slice(s, e) + wrap + val.slice(e);
+          active.setSelectionRange(s + wrap.length, e + wrap.length);
+        }
+      }
+    }
+  });
+
+  /* -----------------------------------------------------------------------
+     5. ALL-DEVICE UI CONTROLLER: SMART HEADER, MOBILE RIGHT DRAWER,
+        TOUCH TOOLBAR, SWIPE GESTURES, KEYBOARD VIEWPORT, PROFILE ENHANCER
+  ----------------------------------------------------------------------- */
+  function v16CloseMobileRightPanel() {
+    const rp = document.getElementById("right-panel");
+    const bd = document.getElementById("v16-rp-backdrop");
+    if (rp) rp.classList.remove("v16-rp-mobile-open");
+    if (bd) bd.classList.remove("open");
+  }
+
+  function v16InitResponsiveShell() {
+    if (!V16_FLAGS.ui) return;
+
+    // Mobile/Tablet Right Panel Backdrop & Toggle Fix
+    let bd = document.getElementById("v16-rp-backdrop");
+    if (!bd) {
+      bd = document.createElement("div");
+      bd.id = "v16-rp-backdrop";
+      bd.onclick = v16CloseMobileRightPanel;
+      document.body.appendChild(bd);
+    }
+
+    const rpToggle = document.getElementById("toggle-right-panel-btn");
+    if (rpToggle && !rpToggle.dataset.v16Bound) {
+      rpToggle.dataset.v16Bound = "1";
+      rpToggle.addEventListener("click", (ev) => {
+        if (window.innerWidth < 1024) {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          const rp = document.getElementById("right-panel");
+          if (!rp) return;
+          const opening = !rp.classList.contains("v16-rp-mobile-open");
+          if (opening) {
+            state.rightPanelOpen = true;
+            if (typeof renderRightPanel === "function") renderRightPanel();
+            rp.classList.add("v16-rp-mobile-open");
+            bd.classList.add("open");
+          } else {
+            v16CloseMobileRightPanel();
+          }
+        }
+      }, true);
+    }
+
+    // Touch Swipe Gestures for Left Drawer
+    let touchStartX = 0, touchStartY = 0;
+    document.addEventListener("touchstart", (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    document.addEventListener("touchend", (e) => {
+      if (window.innerWidth >= 768 || !e.changedTouches || !e.changedTouches[0]) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
+      if (dy > 55) return;
+      const drawer = document.getElementById("left-drawer");
+      const mbd = document.getElementById("mobile-drawer-backdrop");
+      if (!drawer) return;
+      if (touchStartX < 32 && dx > 60) {
+        drawer.classList.add("open");
+        if (mbd) mbd.classList.remove("hidden");
+      } else if (drawer.classList.contains("open") && dx < -65) {
+        drawer.classList.remove("open");
+        if (mbd) mbd.classList.add("hidden");
+      }
+    }, { passive: true });
+
+    // Mobile Virtual Keyboard Safe Viewport
+    if (window.visualViewport) {
+      const syncVv = () => {
+        if (window.innerWidth > 900) {
+          const sh = document.getElementById("app-shell");
+          if (sh) sh.style.height = "";
+          return;
+        }
+        const sh = document.getElementById("app-shell");
+        if (sh) sh.style.height = Math.round(window.visualViewport.height) + "px";
+      };
+      window.visualViewport.addEventListener("resize", syncVv);
+    }
+
+    // Touch Tap-to-Reveal Message Toolbar
+    document.addEventListener("click", (ev) => {
+      const pop = document.getElementById("v16-tools-popover");
+      const toolsBtn = document.getElementById("v16-hdr-tools-btn");
+      if (pop && pop.classList.contains("open") && !pop.contains(ev.target) && (!toolsBtn || !toolsBtn.contains(ev.target))) {
+        pop.classList.remove("open");
+      }
+      const rpop = document.getElementById("v16-react-picker");
+      if (rpop && rpop.classList.contains("open") && !rpop.contains(ev.target) && !ev.target.closest(".v16-add-react-btn")) {
+        rpop.classList.remove("open");
+      }
+
+      if (window.innerWidth <= 767 || window.matchMedia("(hover: none)").matches) {
+        const row = ev.target.closest(".msg-row");
+        if (row && !ev.target.closest("button, a, input, .v9-spoiler")) {
+          const wasActive = row.classList.contains("v16-msg-active");
+          document.querySelectorAll(".msg-row.v16-msg-active").forEach((r) => r.classList.remove("v16-msg-active"));
+          if (!wasActive) row.classList.add("v16-msg-active");
+        }
+      }
+    });
+  }
+
+  // Smart Non-Overflowing Header Layout Manager
+  let v16FoldedButtons = [];
+
+  function v16LayoutHeader() {
+    if (!V16_FLAGS.ui) return;
+    const header = document.querySelector("#app-shell main > header");
+    if (!header) return;
+    const rightGroup = header.lastElementChild;
+    const leftGroup = header.firstElementChild;
+    if (!rightGroup || !leftGroup) return;
+
+    // Ensure V16 Quick Switcher, Gift Coins & Overflow Tools buttons exist
+    if (V16_FLAGS.discord && !document.getElementById("v16-hdr-qs-btn")) {
+      const qs = document.createElement("button");
+      qs.id = "v16-hdr-qs-btn";
+      qs.type = "button";
+      qs.className = "v16-hdr-btn";
+      qs.title = "Quick Switcher (Ctrl+K)";
+      qs.innerHTML = `<span>⌘K</span>`;
+      qs.onclick = openV16QuickSwitcher;
+      rightGroup.insertBefore(qs, rightGroup.firstChild);
+    }
+
+    if (V16_FLAGS.gift && !document.getElementById("v16-hdr-gift-btn")) {
+      const gb = document.createElement("button");
+      gb.id = "v16-hdr-gift-btn";
+      gb.type = "button";
+      gb.className = "v16-hdr-btn v16-gift-accent";
+      gb.title = "Gift OmniCoins";
+      gb.innerHTML = `<span>🎁</span><span class="hidden xl:inline">Gift</span>`;
+      gb.onclick = () => openV16GiftCoinsModal();
+      rightGroup.insertBefore(gb, document.getElementById("open-inbox-btn") || rightGroup.lastElementChild);
+    }
+
+    if (!document.getElementById("v16-hdr-tools-btn")) {
+      const tb = document.createElement("button");
+      tb.id = "v16-hdr-tools-btn";
+      tb.type = "button";
+      tb.className = "v16-hdr-btn";
+      tb.title = "More Tools & Discord Features";
+      tb.innerHTML = `<span>⋯</span>`;
+      tb.onclick = (e) => {
+        e.stopPropagation();
+        v16ToggleToolsPopover();
+      };
+      rightGroup.insertBefore(tb, document.getElementById("toggle-right-panel-btn") || null);
+    }
+
+    // First unfold everything we previously folded so we can measure cleanly
+    header.querySelectorAll(".v16-hdr-folded").forEach((el) => el.classList.remove("v16-hdr-folded"));
+    v16FoldedButtons = [];
+
+    const hdrW = header.clientWidth || window.innerWidth;
+    const minTitleSpace = hdrW < 520 ? 115 : hdrW < 900 ? 165 : 220;
+
+    // Candidate secondary controls to fold smoothly when header runs out of room (priority order)
+    const actionsBox = document.getElementById("main-header-actions");
+    const candidates = [
+      document.getElementById("v14-shield-hud-btn"),
+      document.getElementById("chat-search-input"),
+      document.getElementById("oh-hdr-stage-btn"),
+      document.getElementById("oh-hdr-upload-btn"),
+      ...(actionsBox ? Array.from(actionsBox.querySelectorAll("button")) : []),
+      document.getElementById("v16-hdr-qs-btn"),
+      document.getElementById("v16-hdr-gift-btn"),
+      document.getElementById("v10-mentions-hdr-btn"),
+      document.getElementById("header-admin-btn")
+    ].filter((el, idx, arr) =>
+      el && arr.indexOf(el) === idx && !el.classList.contains("hidden") &&
+      el.id !== "v16-hdr-tools-btn" && el.id !== "open-inbox-btn" && el.id !== "toggle-right-panel-btn"
+    );
+
+    const isOverflowing = () => {
+      const availableForRight = hdrW - minTitleSpace - 24;
+      return rightGroup.scrollWidth > availableForRight || header.scrollWidth > hdrW + 2;
+    };
+
+    for (const el of candidates) {
+      if (!isOverflowing()) break;
+      el.classList.add("v16-hdr-folded");
+      if (el.tagName === "BUTTON") {
+        const txt = (el.textContent || el.title || "Action").replace(/\s+/g, " ").trim();
+        v16FoldedButtons.push({ label: txt || el.title || "Tool", el });
+      } else if (el.id === "chat-search-input") {
+        v16FoldedButtons.push({ label: "🔍 Search Messages", el, isSearch: true });
+      }
+    }
+  }
+
+  function v16ToggleToolsPopover() {
+    let pop = document.getElementById("v16-tools-popover");
+    if (!pop) {
+      pop = document.createElement("div");
+      pop.id = "v16-tools-popover";
+      document.body.appendChild(pop);
+    }
+    if (pop.classList.contains("open")) {
+      pop.classList.remove("open");
+      return;
+    }
+
+    const foldedHtml = v16FoldedButtons.length > 0
+      ? `<div class="text-[10px] font-bold uppercase tracking-wider t-3 px-2 py-1">Header Tools</div>` +
+        v16FoldedButtons.map((item, i) => `
+          <button type="button" data-v16-fold="${i}" class="v16-tool-row">
+            <span class="truncate">${escapeHtml(item.label)}</span>
+            <span class="text-[10px] t-3">Open</span>
+          </button>
+        `).join("") +
+        `<div class="v16-tool-sep"></div>`
+      : "";
+
+    pop.innerHTML = `
+      ${foldedHtml}
+      <div class="text-[10px] font-bold uppercase tracking-wider t-3 px-2 py-1">OmniHub Pro Actions</div>
+      ${V16_FLAGS.gift ? `<button type="button" id="v16-tp-gift" class="v16-tool-row"><span>🎁 Gift OmniCoins</span><span class="text-[10px]" style="color:#fbbf24;">All Users</span></button>` : ""}
+      ${V16_FLAGS.discord ? `
+        <button type="button" id="v16-tp-qs" class="v16-tool-row"><span>⚡ Quick Switcher</span><span class="text-[10px] t-3">Ctrl+K</span></button>
+        <button type="button" id="v16-tp-act" class="v16-tool-row"><span>🎮 Rich Presence Activity</span><span class="text-[10px] t-3">Status</span></button>
+        <button type="button" id="v16-tp-keys" class="v16-tool-row"><span>⌨️ Shortcuts &amp; Slash Cmds</span><span class="text-[10px] t-3">Ctrl+/</span></button>
+      ` : ""}
+      <button type="button" id="v16-tp-shop" class="v16-tool-row"><span>💎 Decoration Shop</span><span class="text-[10px]" style="color:#4ade80;">${typeof COSMETICS_CATALOG !== "undefined" ? COSMETICS_CATALOG.length : 88} items</span></button>
+    `;
+
+    pop.querySelectorAll("[data-v16-fold]").forEach((b) => {
+      b.onclick = () => {
+        const item = v16FoldedButtons[Number(b.dataset.v16Fold)];
+        pop.classList.remove("open");
+        if (!item) return;
+        if (item.isSearch) {
+          openModal("🔍 Search Messages", `
+            <div class="space-y-3 text-xs">
+              <input id="v16-mob-search" type="search" value="${escapeHtml(state.searchQuery || "")}" placeholder="Type to filter messages..." class="w-full input-field px-3 py-2 text-sm" />
+              <div class="flex justify-end gap-2">
+                <button id="v16-ms-clr" class="btn-ghost border b-hair px-3 py-1.5">Clear</button>
+                <button id="v16-ms-ok" class="btn-accent px-3.5 py-1.5 font-semibold">Apply</button>
+              </div>
+            </div>
+          `, "max-w-sm");
+          const inp = document.getElementById("v16-mob-search");
+          document.getElementById("v16-ms-clr").onclick = () => { state.searchQuery = ""; if (typeof renderMessagesIntoDom === "function") renderMessagesIntoDom(); closeModal(); };
+          document.getElementById("v16-ms-ok").onclick = () => { state.searchQuery = inp.value.trim().toLowerCase(); if (typeof renderMessagesIntoDom === "function") renderMessagesIntoDom(); closeModal(); };
+          setTimeout(() => inp.focus(), 30);
+        } else {
+          item.el.click();
+        }
+      };
+    });
+
+    const gBtn = document.getElementById("v16-tp-gift");
+    if (gBtn) gBtn.onclick = () => { pop.classList.remove("open"); openV16GiftCoinsModal(); };
+    const qsBtn = document.getElementById("v16-tp-qs");
+    if (qsBtn) qsBtn.onclick = () => { pop.classList.remove("open"); openV16QuickSwitcher(); };
+    const actBtn = document.getElementById("v16-tp-act");
+    if (actBtn) actBtn.onclick = () => { pop.classList.remove("open"); openV16ActivityModal(); };
+    const keyBtn = document.getElementById("v16-tp-keys");
+    if (keyBtn) keyBtn.onclick = () => { pop.classList.remove("open"); openV16ShortcutsModal(); };
+    const shBtn = document.getElementById("v16-tp-shop");
+    if (shBtn) shBtn.onclick = () => { pop.classList.remove("open"); navigate("shop"); };
+
+    pop.classList.add("open");
+  }
+
+  /* -----------------------------------------------------------------------
+     6. DOM ENHANCERS (Messages, Modals, Shop Live Preview, Voice Soundboard)
+  ----------------------------------------------------------------------- */
+  function v16EnhanceMessages() {
+    const area = document.getElementById("chat-scroll-area");
+    if (!area) return;
+
+    // Count thread replies per parent message
+    const threadCounts = {};
+    (state.messages || []).forEach((m) => {
+      if (m.threadParentId) threadCounts[m.threadParentId] = (threadCounts[m.threadParentId] || 0) + 1;
+    });
+
+    area.querySelectorAll(".msg-row").forEach((row) => {
+      if (row.dataset.v16Enhanced) return;
+      row.dataset.v16Enhanced = "1";
+
+      // Resolve message ID from existing toolbar buttons or dataset
+      const idHolder = row.querySelector("[data-reply-msg], [data-pin-msg], [data-del-msg], [data-msg-id], [data-react-msg]");
+      const msgId = row.dataset.msgId || idHolder?.dataset.replyMsg || idHolder?.dataset.pinMsg || idHolder?.dataset.delMsg || idHolder?.dataset.msgId || idHolder?.dataset.reactMsg || "";
+      const msg = msgId ? (state.messages || []).find((m) => m.id === msgId) : null;
+
+      // Add Discord toolbar buttons: +😀 Emoji Picker, 🧵 Thread, ↪️ Forward
+      const toolbar = row.querySelector(".msg-toolbar");
+      if (toolbar && msgId && V16_FLAGS.discord) {
+        if (!toolbar.querySelector(".v16-add-react-btn")) {
+          const rb = document.createElement("button");
+          rb.type = "button";
+          rb.className = "v16-add-react-btn btn-ghost px-1.5 py-0.5 text-xs";
+          rb.title = "Add Emoji Reaction";
+          rb.textContent = "+😀";
+          rb.onclick = (e) => { e.stopPropagation(); openV16ReactPicker(msgId, rb); };
+          toolbar.appendChild(rb);
+        }
+        if (!toolbar.querySelector(".v16-thread-btn")) {
+          const tb = document.createElement("button");
+          tb.type = "button";
+          tb.className = "v16-thread-btn btn-ghost px-1.5 py-0.5 text-xs";
+          tb.title = "Open / Start Thread";
+          tb.textContent = "🧵";
+          tb.onclick = (e) => { e.stopPropagation(); openV16Thread(msgId); };
+          toolbar.appendChild(tb);
+        }
+        if (!toolbar.querySelector(".v16-fwd-btn")) {
+          const fb = document.createElement("button");
+          fb.type = "button";
+          fb.className = "v16-fwd-btn btn-ghost px-1.5 py-0.5 text-xs";
+          fb.title = "Forward Message";
+          fb.textContent = "↪️";
+          fb.onclick = (e) => { e.stopPropagation(); openV16ForwardModal(msgId); };
+          toolbar.appendChild(fb);
+        }
+      }
+
+      // Render special Gift Receipt card if message has v16Gift
+      if (msg && msg.v16Gift && !row.querySelector(".v16-gift-card")) {
+        const g = msg.v16Gift;
+        const card = document.createElement("div");
+        card.className = "v16-gift-card";
+        card.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span style="font-weight:800;color:#fbbf24;font-size:12.5px;">🎁 OmniCoin Gift Sent!</span>
+            <span style="font-weight:800;color:#4ade80;font-size:13px;">+${Number(g.amount || 0).toLocaleString()} 🪙</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-2);margin-top:4px;">
+            <strong>${escapeHtml(g.fromName || "User")}</strong> &rarr; <strong>${escapeHtml(g.toName || "User")}</strong>
+            ${g.note ? `<div style="margin-top:4px;font-style:italic;color:var(--text-1);">"${escapeHtml(g.note)}"</div>` : ""}
+          </div>
+        `;
+        const bodyTarget = row.querySelector(".min-w-0") || row;
+        bodyTarget.appendChild(card);
+      }
+
+      // Thread reply count pill
+      if (msgId && threadCounts[msgId] > 0 && !row.querySelector(".v16-thread-pill")) {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "v16-thread-pill";
+        pill.innerHTML = `<span>🧵</span><span>${threadCounts[msgId]} thread ${threadCounts[msgId] === 1 ? "reply" : "replies"} — View</span>`;
+        pill.onclick = () => openV16Thread(msgId);
+        const bodyTarget = row.querySelector(".min-w-0") || row;
+        bodyTarget.appendChild(pill);
+      }
+
+      // Copy Code button on code blocks
+      row.querySelectorAll("pre.md-code-block").forEach((pre) => {
+        if (pre.parentElement && pre.parentElement.classList.contains("v16-code-wrap")) return;
+        const wrap = document.createElement("div");
+        wrap.className = "v16-code-wrap";
+        pre.parentNode.insertBefore(wrap, pre);
+        wrap.appendChild(pre);
+        const cb = document.createElement("button");
+        cb.type = "button";
+        cb.className = "v16-copy-code-btn";
+        cb.textContent = "Copy";
+        cb.onclick = () => {
+          copyText(pre.textContent || "");
+          cb.textContent = "Copied!";
+          setTimeout(() => { cb.textContent = "Copy"; }, 1400);
+        };
+        wrap.appendChild(cb);
+      });
+    });
+
+    if (v16ActiveThreadRootId) renderV16ThreadDrawer();
+  }
+
+  function v16EnhanceModals() {
+    const root = document.getElementById("modal-root");
+    if (!root || root.classList.contains("hidden")) return;
+
+    // 1. Unlock Gift Coins button for ALL users inside User Profile modal + add Discord User Notes
+    const dmBtn = root.querySelector("#up-dm-btn");
+    if (dmBtn && !root.dataset.v16ProfileDone) {
+      root.dataset.v16ProfileDone = "1";
+      // Detect viewed user by @username text inside modal
+      const txt = root.textContent || "";
+      const handleMatch = txt.match(/@([a-zA-Z0-9_]+)/);
+      const targetUser = handleMatch
+        ? Object.values(state.usersMap || {}).find((u) => (u.username || "").toLowerCase() === handleMatch[1].toLowerCase())
+        : null;
+
+      if (targetUser && targetUser.uid !== state.user?.uid) {
+        if (V16_FLAGS.gift) {
+          let gBtn = root.querySelector("#up-gift-btn");
+          if (!gBtn) {
+            gBtn = document.createElement("button");
+            gBtn.id = "up-gift-btn";
+            gBtn.type = "button";
+            gBtn.className = "btn-ghost border b-hair px-2.5 py-1.5 text-xs font-semibold";
+            gBtn.style.color = "#fbbf24";
+            gBtn.textContent = "🎁 Gift";
+            dmBtn.parentElement.appendChild(gBtn);
+          }
+          gBtn.onclick = () => openV16GiftCoinsModal(targetUser.uid);
+        }
+
+        // Show Rich Presence Activity badge if set
+        if (targetUser.activity && targetUser.activity.name && !root.querySelector(".v16-activity-pill")) {
+          const badge = document.createElement("div");
+          badge.className = "mt-2";
+          badge.innerHTML = `<span class="v16-activity-pill">🎮 ${escapeHtml(targetUser.activity.type || "Playing")} ${escapeHtml(targetUser.activity.name)}</span>`;
+          const about = root.querySelector(".border-t.b-hair");
+          if (about) about.insertBefore(badge, about.firstChild);
+        }
+
+        // Private User Note (Discord style)
+        if (V16_FLAGS.discord && !root.querySelector("#v16-user-note")) {
+          const noteKey = "omnihub_note_" + targetUser.uid;
+          const savedNote = localStorage.getItem(noteKey) || "";
+          const about = root.querySelector(".border-t.b-hair");
+          if (about) {
+            const box = document.createElement("div");
+            box.className = "pt-2.5 border-t b-hair";
+            box.innerHTML = `
+              <div class="text-[10px] font-bold uppercase tracking-wider t-3 mb-1">Private Note (Only you can see this)</div>
+              <textarea id="v16-user-note" rows="2" placeholder="Click to add a note about ${escapeHtml(targetUser.displayName || targetUser.username)}..." class="w-full input-field p-2 text-xs resize-none">${escapeHtml(savedNote)}</textarea>
+            `;
+            about.appendChild(box);
+            const ta = box.querySelector("#v16-user-note");
+            ta.oninput = () => { try { localStorage.setItem(noteKey, ta.value); } catch {} };
+          }
+        }
+      }
+    } else if (!dmBtn) {
+      delete root.dataset.v16ProfileDone;
+    }
+  }
+
+  function v16EnhanceShop() {
+    if (!V16_FLAGS.decos || state.scope !== "shop") return;
+    const mv = document.getElementById("main-view");
+    if (!mv) return;
+    mv.querySelectorAll("[data-buy-deco], [data-equip-deco]").forEach((btn) => {
+      const id = btn.dataset.buyDeco || btn.dataset.equipDeco;
+      if (!id || btn.parentElement.querySelector(".v16-prev-btn")) return;
+      const pb = document.createElement("button");
+      pb.type = "button";
+      pb.className = "v16-prev-btn btn-ghost border b-hair px-2 py-1 text-[11px] font-medium";
+      pb.title = "Live Preview on Your Profile";
+      pb.textContent = "👁️";
+      pb.onclick = (e) => { e.stopPropagation(); v16OpenDecoPreviewModal(id); };
+      btn.parentElement.appendChild(pb);
+    });
+  }
+
+  function v16EnhanceVoiceDock() {
+    if (!V16_FLAGS.discord) return;
+    const dock = document.getElementById("voice-dock");
+    if (!dock || dock.classList.contains("hidden") || dock.querySelector(".v16-sb-strip")) return;
+    const strip = document.createElement("div");
+    strip.className = "v16-sb-strip";
+    strip.innerHTML = `
+      <div class="v16-mic-track"><div id="v16-mic-bar" class="v16-mic-fill"></div></div>
+      <div class="flex items-center justify-between gap-1">
+        <span class="text-[9.5px] font-bold uppercase tracking-wider t-3">Soundboard</span>
+        <div class="flex items-center gap-1">
+          <button type="button" data-v16-sb="airhorn" class="btn-ghost px-1.5 py-0.5 text-xs" title="Airhorn">🎺</button>
+          <button type="button" data-v16-sb="rimshot" class="btn-ghost px-1.5 py-0.5 text-xs" title="Rimshot">🥁</button>
+          <button type="button" data-v16-sb="levelup" class="btn-ghost px-1.5 py-0.5 text-xs" title="Level Up">✨</button>
+          <button type="button" data-v16-sb="victory" class="btn-ghost px-1.5 py-0.5 text-xs" title="Victory">🏆</button>
+        </div>
+      </div>
+    `;
+    dock.appendChild(strip);
+    strip.querySelectorAll("[data-v16-sb]").forEach((b) => {
+      b.onclick = () => v16PlaySoundboard(b.dataset.v16Sb);
+    });
+  }
+
+  function v16EnhanceRightPanelSearch() {
+    if (!V16_FLAGS.discord || state.scope !== "server") return;
+    const rp = document.getElementById("right-panel");
+    if (!rp || rp.querySelector("#v16-rp-search")) return;
+    const wrap = document.createElement("div");
+    wrap.className = "mb-2.5";
+    wrap.innerHTML = `<input id="v16-rp-search" type="search" placeholder="Filter members..." class="w-full input-field px-2.5 py-1 text-xs" />`;
+    rp.insertBefore(wrap, rp.firstChild);
+    const inp = wrap.querySelector("#v16-rp-search");
+    inp.oninput = () => {
+      const q = inp.value.trim().toLowerCase();
+      rp.querySelectorAll("[data-rp-uid]").forEach((row) => {
+        row.style.display = !q || (row.textContent || "").toLowerCase().includes(q) ? "" : "none";
+      });
+    };
+  }
+
+  /* -----------------------------------------------------------------------
+     7. BOOTSTRAP & THROTTLED OBSERVERS
+  ----------------------------------------------------------------------- */
+  let v16TickScheduled = false;
+  function v16ScheduleSync() {
+    if (v16TickScheduled) return;
+    v16TickScheduled = true;
+    requestAnimationFrame(() => {
+      v16TickScheduled = false;
+      try { v16LayoutHeader(); } catch {}
+      try { v16EnhanceMessages(); } catch {}
+      try { v16EnhanceModals(); } catch {}
+      try { v16EnhanceShop(); } catch {}
+      try { v16EnhanceVoiceDock(); } catch {}
+      try { v16EnhanceRightPanelSearch(); } catch {}
+    });
+  }
+
+  v16InitResponsiveShell();
+  window.addEventListener("resize", v16ScheduleSync);
+  window.addEventListener("orientationchange", () => setTimeout(v16ScheduleSync, 200));
+
+  // Observe key containers safely (compatible with V14 SafeMutationObserver)
+  const v16Mo = new MutationObserver(v16ScheduleSync);
+  ["main-view", "modal-root", "voice-dock", "right-panel", "main-header-actions"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) v16Mo.observe(el, { childList: true, subtree: true });
+  });
+
+  // Mic level bar visual update when in voice
+  setInterval(() => {
+    const bar = document.getElementById("v16-mic-bar");
+    if (!bar) return;
+    bar.style.width = state.activeVoice && !state.activeVoice.muted
+      ? (state.isSpeaking ? (60 + Math.floor(Math.random() * 38)) + "%" : "10%")
+      : "0%";
+  }, 180);
+
+  // Bind gift notifications when signed in
+  onAuthStateChanged(auth, (u) => {
+    if (u && V16_FLAGS.gift) v16BindGiftNotifications(u.uid);
+    else if (v16NotifUnsub) { try { v16NotifUnsub(); } catch {} v16NotifUnsub = null; }
+    setTimeout(v16ScheduleSync, 350);
+  });
+
+  setTimeout(v16ScheduleSync, 400);
+})();
+  </script>
+
+  <!-- =========================================================================
+       AUTO-FIXER ENGINE (Runs locally in browser, 100% Add-Only)
+  ========================================================================= -->
   <script>
     (function () {
       "use strict";
@@ -181,7 +2483,6 @@
         return n;
       }
 
-      /* Extract <script> blocks safely */
       function extractScripts(html) {
         var blocks = [];
         var openRe = /<script\b([^>]*)>/gi;
@@ -197,6 +2498,7 @@
             attrs: attrs,
             isExternal: /\bsrc\s*=/i.test(attrs),
             isModule: /\btype\s*=\s*["']?module["']?/i.test(attrs),
+            isData: /\btype\s*=\s*["']?(?:text\/plain|application\/json|application\/ld\+json)["']?/i.test(attrs),
             bodyStart: bodyStart,
             bodyEnd: closeIdx,
             startLine: lineAt(html, bodyStart),
@@ -207,7 +2509,6 @@
         return blocks;
       }
 
-      /* Safe line-by-line top-level import/export neutralizer (never eats code inside strings/comments) */
       function neutralizeTopLevelModuleSyntax(js) {
         var lines = js.split("\n");
         var out = lines.slice();
@@ -220,17 +2521,10 @@
             if (endsImport) inImportBlock = false;
             continue;
           }
-          if (/^import\s+["'][^"']+["']\s*;?\s*$/.test(trimmed)) {
-            out[i] = "";
-            continue;
-          }
+          if (/^import\s+["'][^"']+["']\s*;?\s*$/.test(trimmed)) { out[i] = ""; continue; }
           if (/^import\b/.test(trimmed) && !/^import\s*\(/.test(trimmed)) {
-            if (/\bfrom\s*["'][^"']+["']\s*;?\s*$/.test(trimmed)) {
-              out[i] = "";
-            } else if (/^import\s*[\{*a-zA-Z_$]/.test(trimmed)) {
-              out[i] = "";
-              inImportBlock = true;
-            }
+            if (/\bfrom\s*["'][^"']+["']\s*;?\s*$/.test(trimmed)) out[i] = "";
+            else if (/^import\s*[\{*a-zA-Z_$]/.test(trimmed)) { out[i] = ""; inImportBlock = true; }
             continue;
           }
           if (/^export\s+(default\s+)?(async\s+)?(function|class|const|let|var)\b/.test(trimmed)) {
@@ -253,7 +2547,6 @@
         }
       }
 
-      /* Escape EVERY unescaped backtick on a line */
       function escapeAllBackticks(line) {
         var res = "";
         for (var i = 0; i < line.length; i++) {
@@ -261,8 +2554,7 @@
           if (ch === "`") {
             var bs = 0;
             for (var b = i - 1; b >= 0 && line[b] === "\\"; b--) bs++;
-            if (bs % 2 === 0) res += "\\`";
-            else res += "`";
+            res += (bs % 2 === 0) ? "\\`" : "`";
           } else {
             res += ch;
           }
@@ -270,22 +2562,17 @@
         return res;
       }
 
-      /* Repair unescaped backticks inside sampleCode / code multi-line template literals */
       function repairTemplateLiterals(js, baseLine) {
         var lines = js.split("\n");
         var fixes = 0;
-
         var propStartRe = /^(\s*(?:sampleCode|defaultCode|starterCode|exampleCode|snippet|code)\s*:\s*)`(.*)$/;
         for (var i = 0; i < lines.length; i++) {
           var m = lines[i].match(propStartRe);
           if (!m) continue;
-
-          // Find the matching end of this property template literal
           var endIdx = -1;
           for (var j = i + 1; j < Math.min(lines.length, i + 160); j++) {
             var t = lines[j].trim();
             if (!t.endsWith("`") && !t.endsWith("`,")) continue;
-            // Verify next non-empty line looks like object close or next key
             var nxt = "";
             for (var k = j + 1; k < Math.min(lines.length, j + 5); k++) {
               if (lines[k].trim()) { nxt = lines[k].trim(); break; }
@@ -295,42 +2582,32 @@
               break;
             }
           }
-
           if (endIdx === -1) continue;
-
           for (var p = i + 1; p < endIdx; p++) {
-            var fixedLine = escapeAllBackticks(lines[p]);
-            if (fixedLine !== lines[p]) {
-              addLog("ok", "Fixed unescaped backtick(s) at HTML line " + (baseLine + p) + ": " + lines[p].trim().slice(0, 95));
-              lines[p] = fixedLine;
+            var fl = escapeAllBackticks(lines[p]);
+            if (fl !== lines[p]) {
+              addLog("ok", "Repaired unescaped backtick(s) at HTML line " + (baseLine + p));
+              lines[p] = fl;
               fixes++;
             }
           }
           i = endIdx;
         }
-
-        // Also escape any remaining backticks inside quoted strings on lines that contain /hug @someone or /rep @alex
         for (var q = 0; q < lines.length; q++) {
-          if (
-            (lines[q].indexOf("/hug @someone") !== -1 || lines[q].indexOf("/rep @alex") !== -1) &&
-            /(^|[^\\])`/.test(lines[q])
-          ) {
-            var fl = escapeAllBackticks(lines[q]);
-            if (fl !== lines[q]) {
-              addLog("ok", "Direct fix applied at HTML line " + (baseLine + q) + ": " + lines[q].trim().slice(0, 95));
-              lines[q] = fl;
+          if ((lines[q].indexOf("/hug @someone") !== -1 || lines[q].indexOf("/rep @alex") !== -1) && /(^|[^\\])`/.test(lines[q])) {
+            var fl2 = escapeAllBackticks(lines[q]);
+            if (fl2 !== lines[q]) {
+              addLog("ok", "Repaired sample backtick at HTML line " + (baseLine + q));
+              lines[q] = fl2;
               fixes++;
             }
           }
         }
-
         return { code: lines.join("\n"), fixes: fixes };
       }
 
-      /* Locate offending line if syntax error still persists */
-      function diagnoseRemainingError(js, isModule, baseLine) {
+      function diagnoseRemainingError(js, baseLine) {
         var lines = js.split("\n");
-        // Scan for bare '@' or broken template string states
         var inS = false, inD = false, inBlock = false, tmpl = 0, exprDepth = [];
         for (var i = 0; i < lines.length; i++) {
           var ln = lines[i];
@@ -352,9 +2629,7 @@
             if (ch === "'") { inS = true; continue; }
             if (ch === '"') { inD = true; continue; }
             if (ch === "`") { tmpl++; continue; }
-            if (ch === "@") {
-              return { idx: i, htmlLine: baseLine + i, reason: "Unexpected '@' outside string/template" };
-            }
+            if (ch === "@") return { idx: i, htmlLine: baseLine + i, reason: "Unexpected '@' outside string/template" };
             if (exprDepth.length > 0) {
               if (ch === "{") exprDepth[exprDepth.length - 1]++;
               else if (ch === "}") {
@@ -372,8 +2647,14 @@
         clearLog();
         outCard.classList.remove("hidden");
 
-        var doGuard = document.getElementById("opt-guard").checked;
-        var doSw = document.getElementById("opt-sw").checked;
+        var flags = {
+          ui: document.getElementById("opt-ui").checked,
+          decos: document.getElementById("opt-decos").checked,
+          gift: document.getElementById("opt-gift").checked,
+          upload: document.getElementById("opt-upload").checked,
+          discord: document.getElementById("opt-discord").checked
+        };
+        var doSyntax = document.getElementById("opt-syntax").checked;
 
         var totalFixes = 0;
         var html = rawText.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
@@ -381,8 +2662,36 @@
           addLog("info", "Normalized line endings (CRLF -> LF) and stripped any BOM.");
         }
 
-        // Safely extend boot-guard timeout using a callback (no $16500 bug)
-        if (doGuard) {
+        // 1. Inject V16 CSS (ADD-ONLY before </head>; idempotent if re-run)
+        var cssPayload = document.getElementById("v16-css-payload").textContent.trim();
+        var cssStart = "<!-- OMNIHUB_V16_CSS_START -->";
+        var cssEnd = "<!-- OMNIHUB_V16_CSS_END -->";
+        var flagScript =
+          "<script id=\"omnihub-v16-flags\">window.__OMNIHUB_V16_FLAGS__ = " +
+          JSON.stringify(flags) + ";<" + "/script>";
+        var cssBlock = cssStart + "\n  " + flagScript + "\n  <style id=\"omnihub-v16-all-device-ui-css\">\n" + cssPayload + "\n  </style>\n  " + cssEnd;
+
+        var cStartIdx = html.indexOf(cssStart);
+        var cEndIdx = html.indexOf(cssEnd);
+        if (cStartIdx !== -1 && cEndIdx !== -1 && cEndIdx > cStartIdx) {
+          html = html.slice(0, cStartIdx) + cssBlock + html.slice(cEndIdx + cssEnd.length);
+          totalFixes++;
+          addLog("ok", "Updated existing V16 All-Device UI & Decorations CSS block cleanly (no duplicates).");
+        } else {
+          var headClose = html.search(/<\/head>/i);
+          if (headClose !== -1) {
+            html = html.slice(0, headClose) + "\n  " + cssBlock + "\n" + html.slice(headClose);
+            totalFixes++;
+            addLog("ok", "Added V16 All-Device Responsive UI Repair + 32 Decorations CSS before </head> (ADD-ONLY).");
+          } else {
+            addLog("warn", "Could not locate </head> tag; prepended V16 CSS.");
+            html = cssBlock + "\n" + html;
+            totalFixes++;
+          }
+        }
+
+        // 2. Optional boot-guard timeout & SW recovery hook
+        if (doSyntax) {
           var nextHtml = html.replace(
             /(id="omnihub-module-boot-guard"[\s\S]*?},\s*)2600(\s*\);)/,
             function (_, a, b) { return a + "6500" + b; }
@@ -390,108 +2699,111 @@
           if (nextHtml !== html) {
             html = nextHtml;
             totalFixes++;
-            addLog("ok", "Extended module boot-guard timeout from 2600ms to 6500ms.");
+            addLog("ok", "Extended module boot-guard timeout (2600ms -> 6500ms).");
+          }
+          if (html.indexOf("__OMNIHUB_SW_RECOVERY__") === -1) {
+            var swSnippet = [
+              "      window.__OMNIHUB_SW_RECOVERY__ = true;",
+              "      if ('serviceWorker' in navigator && location.search.indexOf('clear-cache=1') !== -1) {",
+              "        navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); });",
+              "        if (window.caches) caches.keys().then(function(ks){ ks.forEach(function(k){ caches.delete(k); }); });",
+              "      }"
+            ].join("\n");
+            var withSw = html.replace(/(window\.__OMNIHUB_GUARD_INSTALLED__\s*=\s*true;)/, function (_, a) { return a + "\n" + swSnippet; });
+            if (withSw !== html) {
+              html = withSw;
+              totalFixes++;
+              addLog("ok", "Added ?clear-cache=1 Service Worker cache recovery hook.");
+            }
           }
         }
 
-        // Optional SW cache-bust helper inside boot guard (fixes stale cached index.html)
-        if (doSw && html.indexOf("__OMNIHUB_SW_RECOVERY__") === -1) {
-          var swSnippet = [
-            "      window.__OMNIHUB_SW_RECOVERY__ = true;",
-            "      if ('serviceWorker' in navigator && location.search.indexOf('clear-cache=1') !== -1) {",
-            "        navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); });",
-            "        if (window.caches) caches.keys().then(function(ks){ ks.forEach(function(k){ caches.delete(k); }); });",
-            "      }"
-          ].join("\n");
-          var withSw = html.replace(
-            /(window\.__OMNIHUB_GUARD_INSTALLED__\s*=\s*true;)/,
-            function (_, a) { return a + "\n" + swSnippet; }
-          );
-          if (withSw !== html) {
-            html = withSw;
-            totalFixes++;
-            addLog("ok", "Added ?clear-cache=1 Service Worker reset hook to boot guard.");
-          }
-        }
+        // 3. Inject V16 Module Runtime inside the main Firebase <script type="module"> (ADD-ONLY)
+        var jsPayload = document.getElementById("v16-js-payload").textContent.trim();
+        var jsStart = "/* OMNIHUB_V16_MODULE_START */";
+        var jsEnd = "/* OMNIHUB_V16_MODULE_END */";
+        var jsBlock = "\n\n    " + jsStart + "\n" + jsPayload + "\n    " + jsEnd + "\n";
 
         var blocks = extractScripts(html);
-        addLog("info", "Scanning " + blocks.length + " <script> block(s)...");
+        var mainModIdx = -1;
+        for (var i = 0; i < blocks.length; i++) {
+          if (!blocks[i].isExternal && blocks[i].isModule &&
+              (blocks[i].body.indexOf("COSMETICS_CATALOG") !== -1 || blocks[i].body.indexOf("getAuth(") !== -1)) {
+            mainModIdx = i;
+            break;
+          }
+        }
+
+        if (mainModIdx !== -1) {
+          var mb = blocks[mainModIdx];
+          var body = mb.body;
+          var jStartIdx = body.indexOf(jsStart);
+          var jEndIdx = body.indexOf(jsEnd);
+          if (jStartIdx !== -1 && jEndIdx !== -1 && jEndIdx > jStartIdx) {
+            body = body.slice(0, jStartIdx) + jsStart + "\n" + jsPayload + "\n    " + jsEnd + body.slice(jEndIdx + jsEnd.length);
+            addLog("ok", "Refreshed existing V16 Module Upgrade inside main Firebase <script type='module'>.");
+          } else {
+            body = body + jsBlock;
+            addLog("ok", "Appended V16 Runtime (UI Repair, +32 Decorations, Universal Coin Gifting, Turbo Upload v2, Discord Pack) into main <script type='module'>.");
+          }
+          html = html.slice(0, mb.bodyStart) + body + html.slice(mb.bodyEnd);
+          totalFixes += 5;
+        } else {
+          addLog("err", "Could not find main Firebase <script type='module'> block! Please upload your OmniHub index.html.");
+        }
+
+        // 4. Repair syntax & verify EVERY <script> block in the final HTML
+        var finalBlocks = extractScripts(html);
+        addLog("info", "Verifying syntax of " + finalBlocks.length + " <script> block(s)...");
         var allValid = true;
 
-        for (var b = blocks.length - 1; b >= 0; b--) {
-          var blk = blocks[b];
-          if (blk.isExternal || !blk.body.trim()) continue;
+        for (var b = finalBlocks.length - 1; b >= 0; b--) {
+          var blk = finalBlocks[b];
+          if (blk.isExternal || blk.isData || !blk.body.trim()) continue;
+          var bCode = blk.body;
 
-          var body = blk.body;
-
-          // Strip U+2028 / U+2029 inside scripts
-          if (/[\u2028\u2029]/.test(body)) {
-            body = body.replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
-            totalFixes++;
-            addLog("ok", "Escaped U+2028/U+2029 separators in script #" + b + ".");
-          }
-
-          var before = checkSyntax(body, blk.isModule);
-          if (!before.ok) {
-            addLog("warn", "Script #" + b + " (line " + blk.startLine + ") initial error: " + before.error.message);
-          }
-
-          var rep = repairTemplateLiterals(body, blk.startLine);
-          body = rep.code;
-          totalFixes += rep.fixes;
-
-          // Set __OMNIHUB_MODULE_BOOTED__ cleanly at start of main Firebase module if missing
-          if (doGuard && blk.isModule && body.indexOf("getAuth(") !== -1 && body.indexOf("__OMNIHUB_MODULE_BOOTED__ = true") === -1) {
-            var booted = body.replace(
-              /(const\s+auth\s*=\s*getAuth\([^)]*\)\s*;)/,
-              function (_, a) { return a + "\n    window.__OMNIHUB_MODULE_BOOTED__ = true;"; }
-            );
-            if (booted !== body) {
-              body = booted;
+          if (doSyntax) {
+            if (/[\u2028\u2029]/.test(bCode)) {
+              bCode = bCode.replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
               totalFixes++;
-              addLog("ok", "Set window.__OMNIHUB_MODULE_BOOTED__ = true immediately after getAuth(app).");
+              addLog("ok", "Escaped U+2028/U+2029 separators in script #" + b + ".");
+            }
+            var rep = repairTemplateLiterals(bCode, blk.startLine);
+            bCode = rep.code;
+            totalFixes += rep.fixes;
+
+            for (var pass = 0; pass < 8; pass++) {
+              var chk = checkSyntax(bCode, blk.isModule);
+              if (chk.ok) break;
+              var diag = diagnoseRemainingError(bCode, blk.startLine);
+              if (!diag) break;
+              var bLines = bCode.split("\n");
+              var fixedL = escapeAllBackticks(bLines[diag.idx]);
+              if (fixedL === bLines[diag.idx]) break;
+              addLog("ok", "Auto-escaped backtick at line " + diag.htmlLine);
+              bLines[diag.idx] = fixedL;
+              bCode = bLines.join("\n");
+              totalFixes++;
             }
           }
 
-          // Iterative repair for any remaining broken backtick lines
-          for (var pass = 0; pass < 10; pass++) {
-            var chk = checkSyntax(body, blk.isModule);
-            if (chk.ok) break;
-            var diag = diagnoseRemainingError(body, blk.isModule, blk.startLine);
-            if (!diag) break;
-            var bLines = body.split("\n");
-            var fixedL = escapeAllBackticks(bLines[diag.idx]);
-            if (fixedL === bLines[diag.idx]) break;
-            addLog("ok", "Auto-escaped backtick(s) at HTML line " + diag.htmlLine + ": " + bLines[diag.idx].trim().slice(0, 95));
-            bLines[diag.idx] = fixedL;
-            body = bLines.join("\n");
-            totalFixes++;
-          }
-
-          var after = checkSyntax(body, blk.isModule);
+          var after = checkSyntax(bCode, blk.isModule);
           if (after.ok) {
             addLog("ok", "Script #" + b + " (line " + blk.startLine + ") -> VERIFIED 0 SYNTAX ERRORS.");
           } else {
             allValid = false;
-            addLog("err", "Script #" + b + " (line " + blk.startLine + ") STILL HAS ERROR: " + after.error.message);
-            var d = diagnoseRemainingError(body, blk.isModule, blk.startLine);
-            if (d) {
-              addLog("err", "Likely offending HTML line " + d.htmlLine + " (" + d.reason + "):");
-              var bl = body.split("\n");
-              for (var s = Math.max(0, d.idx - 2); s <= Math.min(bl.length - 1, d.idx + 2); s++) {
-                addLog("err", "  " + (blk.startLine + s) + ": " + bl[s]);
-              }
-            }
+            addLog("err", "Script #" + b + " (line " + blk.startLine + ") ERROR: " + after.error.message);
           }
 
-          if (body !== blk.body) {
-            html = html.slice(0, blk.bodyStart) + body + html.slice(blk.bodyEnd);
+          if (bCode !== blk.body) {
+            html = html.slice(0, blk.bodyStart) + bCode + html.slice(blk.bodyEnd);
           }
         }
 
         fixedText = html;
         document.getElementById("k-lines").textContent = fixedText.split("\n").length.toLocaleString();
         document.getElementById("k-fixes").textContent = String(totalFixes);
+        document.getElementById("k-decos").textContent = flags.decos ? "+32" : "+0";
         var st = document.getElementById("k-status");
         st.textContent = allValid ? "0 Errors ✓" : "Error Found";
         st.className = "kpi-val " + (allValid ? "ok" : "err");
@@ -525,7 +2837,7 @@
       copyLogBtn.addEventListener("click", function () {
         navigator.clipboard.writeText(logLines.join("\n")).then(function () {
           copyLogBtn.textContent = "Log Copied!";
-          setTimeout(function () { copyLogBtn.textContent = "Copy Error / Fix Log"; }, 1500);
+          setTimeout(function () { copyLogBtn.textContent = "Copy Fix Log"; }, 1500);
         });
       });
     })();
