@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Parley Bot V4 Rank Webhook Patcher</title>
+<title>Parley Bot V5 Direct-Reply Patcher</title>
 <style>
   :root {
     --bg: #0b1020;
@@ -118,9 +118,9 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>🛠️ Parley Bot V4 Patcher <span class="badge">Abortable Webhook + REST 429 Fix</span></h1>
+  <h1>🛠️ Parley Bot V5 Patcher <span class="badge">Bypass Cloudflare /webhooks/ 429</span></h1>
   <p class="sub">
-    Upload your current Wispbyte <code>index.js</code>. Runs 100% locally in your browser: replaces <code>/rank</code> with an abortable webhook upload (stops the Discord.js <code>editReply</code> queue deadlock), logs hidden HTTP <code>429</code> rate limits, and verifies zero syntax errors before download.
+    Upload your current Wispbyte <code>index.js</code>. Switches <code>/rank</code> to render the PNG first (~600ms) and reply directly via <code>interaction.reply()</code> — skipping <code>deferReply()</code> and the Cloudflare-blocked <code>/webhooks/</code> route entirely.
   </p>
 
   <label class="drop" id="dropZone">
@@ -157,7 +157,6 @@
     logBox.innerHTML = '';
   }
 
-  // Regex-, string-, template-, and comment-aware brace matcher
   const REGEX_PREV_KEYWORDS = new Set([
     'return', 'throw', 'case', 'in', 'of', 'typeof', 'void',
     'delete', 'await', 'yield', 'else', 'do', 'new'
@@ -286,39 +285,10 @@
     };
   }
 
-  const NET_FIX_HEADER = `// === PARLEY_NET_FIX_V3 (Wispbyte IPv4-first + Happy Eyeballs guard) ===
-try {
-    const _dns = require('dns');
-    if (typeof _dns.setDefaultResultOrder === 'function') _dns.setDefaultResultOrder('ipv4first');
-    const _net = require('net');
-    if (typeof _net.setDefaultAutoSelectFamily === 'function') _net.setDefaultAutoSelectFamily(false);
-} catch {}
-`;
-
-  const REST_DIAG_SNIPPET = `/* PARLEY_REST_DIAG_V4 */
-if (typeof client !== 'undefined' && client?.rest?.on) {
-    client.rest.on('rateLimited', (info) => {
-        console.warn(\`[REST 429] route=\${info.route} wait=\${info.retryAfter ?? info.timeToReset}ms global=\${info.global}\`);
-    });
-    client.rest.on('response', (req, res) => {
-        const status = res?.status ?? res?.statusCode;
-        if (status >= 400) console.warn(\`[REST HTTP \${status}] \${req.method} \${req.path}\`);
-    });
-}
-`;
-
-  const NEW_RANK_V4 = `if (commandName === 'rank') {
-                /* PARLEY_RANK_SAFE_V4 */
+  const NEW_RANK_V5 = `if (commandName === 'rank') {
+                /* PARLEY_RANK_SAFE_V5 (Direct interaction.reply — bypasses Cloudflare-banned /webhooks/ route) */
                 const _rankStart = Date.now();
                 console.log(\`[RANK] /rank invoked by \${user.tag} in \${guild.name}\`);
-                if (!interaction.deferred && !interaction.replied) {
-                    try {
-                        await interaction.deferReply();
-                    } catch (deferErr) {
-                        console.error('[RANK] deferReply failed:', deferErr?.message || deferErr);
-                        return;
-                    }
-                }
                 const _withTimeout = (promise, ms, label) => {
                     let timer;
                     return Promise.race([
@@ -329,36 +299,13 @@ if (typeof client !== 'undefined' && client?.rest?.on) {
                         })
                     ]).finally(() => clearTimeout(timer));
                 };
-                const _patchWebhook = async (body, headers, timeoutMs) => {
-                    const ac = new AbortController();
-                    const t = setTimeout(() => ac.abort(), timeoutMs);
-                    t.unref?.();
-                    try {
-                        const url = \`https://discord.com/api/v10/webhooks/\${interaction.applicationId}/\${interaction.token}/messages/@original\`;
-                        const res = await fetch(url, { method: 'PATCH', headers, body, signal: ac.signal });
-                        if (!res.ok) {
-                            const txt = await res.text().catch(() => '');
-                            const retryAfter = res.headers.get('retry-after') || '';
-                            const retryNote = retryAfter ? ' (retry-after=' + retryAfter + 's)' : '';
-                            throw new Error('HTTP ' + res.status + retryNote + ': ' + txt.slice(0, 200));
-                        }
-                        return true;
-                    } catch (e) {
-                        const detail = e?.name === 'AbortError'
-                            ? \`Webhook PATCH timed out after \${timeoutMs}ms\`
-                            : (e?.cause?.code || e?.cause?.message || e?.message || String(e));
-                        throw new Error(detail);
-                    } finally {
-                        clearTimeout(t);
-                    }
-                };
                 try {
                     const targetUser = interaction.options.getUser('user') || user;
                     const targetMember =
                         interaction.options.getMember('user') ||
                         (targetUser.id === user.id ? member : null) ||
                         guild.members.cache.get(targetUser.id) ||
-                        (await fetchMemberCached(guild, targetUser.id, 1500));
+                        (await fetchMemberCached(guild, targetUser.id, 400));
 
                     const uData = ensureUserXP(gData, targetUser.id);
                     const curLevel = Number.isFinite(Number(uData.level)) ? Math.max(0, Math.floor(Number(uData.level))) : 0;
@@ -395,6 +342,7 @@ if (typeof client !== 'undefined' && client?.rest?.on) {
                         rankEmbed.setFooter({ text: \`Next Role Reward: Level \${nextRole.lvl}\` });
                     }
 
+                    // Render PNG fast (<1.8s) so we can reply directly inside Discord's 3s callback window
                     let pngBuf = null;
                     try {
                         pngBuf = await _withTimeout(
@@ -413,31 +361,33 @@ if (typeof client !== 'undefined' && client?.rest?.on) {
                                 progressLabel: \`\${curXp} / \${needed} XP (\${pct}%)\`,
                                 circleBadgeText: \`LVL \${curLevel}\`
                             }),
-                            3500,
+                            1800,
                             'Rank PNG render'
                         );
                     } catch (pngErr) {
-                        console.warn('[RANK] PNG build failed, using embed fallback:', pngErr?.message || pngErr);
+                        console.warn('[RANK] PNG build skipped, using embed:', pngErr?.message || pngErr);
                     }
 
                     const canAttach = !channel?.permissionsFor || !guild.members.me ||
                         channel.permissionsFor(guild.members.me)?.has(PermissionsBitField.Flags.AttachFiles);
 
-                    if (pngBuf && Buffer.isBuffer(pngBuf) && pngBuf.length > 100 && canAttach && typeof FormData === 'function' && typeof Blob === 'function') {
-                        console.log(\`[RANK] PNG ready (\${pngBuf.length} bytes) in \${Date.now() - _rankStart}ms — uploading...\`);
+                    const sendPayload = async (payload, label) => {
+                        if (interaction.replied || interaction.deferred) {
+                            return await _withTimeout(interaction.editReply(payload), 6000, label);
+                        }
+                        return await _withTimeout(interaction.reply(payload), 6000, label);
+                    };
+
+                    if (pngBuf && Buffer.isBuffer(pngBuf) && pngBuf.length > 100 && canAttach) {
+                        console.log(\`[RANK] PNG ready (\${pngBuf.length} bytes) in \${Date.now() - _rankStart}ms — sending direct reply...\`);
+                        const attachment = new AttachmentBuilder(pngBuf, { name: 'rank-card.png' });
                         rankEmbed.setImage('attachment://rank-card.png');
                         try {
-                            const form = new FormData();
-                            form.append('payload_json', JSON.stringify({
-                                embeds: [rankEmbed.toJSON()],
-                                attachments: [{ id: 0, filename: 'rank-card.png' }]
-                            }));
-                            form.append('files[0]', new Blob([pngBuf], { type: 'image/png' }), 'rank-card.png');
-                            await _patchWebhook(form, undefined, 7000);
-                            console.log(\`[RANK] Sent PNG rank card in \${Date.now() - _rankStart}ms\`);
+                            await sendPayload({ embeds: [rankEmbed], files: [attachment] }, 'Direct PNG reply');
+                            console.log(\`[RANK] Sent direct PNG rank card in \${Date.now() - _rankStart}ms\`);
                             return;
-                        } catch (uploadErr) {
-                            console.warn('[RANK] PNG upload failed, falling back to embed:', uploadErr?.message || uploadErr);
+                        } catch (replyErr) {
+                            console.warn('[RANK] Direct PNG reply failed, trying embed fallback:', replyErr?.message || replyErr);
                             rankEmbed.setImage(null);
                         }
                     }
@@ -446,22 +396,23 @@ if (typeof client !== 'undefined' && client?.rest?.on) {
                         .setThumbnail(targetUser.displayAvatarURL({ size: 256 }))
                         .setDescription(\`**Rank #\${rankPos}** • Level **\${curLevel}**\\n\${makeProgressBar(curXp, needed, 14)} **\${pct}%**\`);
 
-                    await _patchWebhook(
-                        JSON.stringify({ embeds: [rankEmbed.toJSON()], attachments: [] }),
-                        { 'Content-Type': 'application/json' },
-                        7000
-                    );
-                    console.log(\`[RANK] Sent embed fallback rank card in \${Date.now() - _rankStart}ms\`);
+                    if (!interaction.replied && !interaction.deferred) {
+                        try {
+                            await _withTimeout(interaction.reply({ embeds: [rankEmbed] }), 6000, 'Direct embed reply');
+                            console.log(\`[RANK] Sent direct embed rank card in \${Date.now() - _rankStart}ms\`);
+                            return;
+                        } catch (embedErr) {
+                            console.warn('[RANK] Direct embed reply failed, trying channel.send:', embedErr?.message || embedErr);
+                        }
+                    }
+
+                    if (channel && typeof channel.send === 'function') {
+                        await _withTimeout(channel.send({ content: \`<@\${user.id}>\`, embeds: [rankEmbed] }), 6000, 'Channel fallback');
+                        console.log(\`[RANK] Sent channel fallback rank card in \${Date.now() - _rankStart}ms\`);
+                    }
                     return;
                 } catch (rankErr) {
-                    console.error('[RANK] Fatal /rank error:', rankErr?.message || rankErr);
-                    try {
-                        await _patchWebhook(
-                            JSON.stringify({ content: \`❌ Could not load rank card: \${rankErr?.message || 'Discord API timeout'}\`, embeds: [], attachments: [] }),
-                            { 'Content-Type': 'application/json' },
-                            5000
-                        );
-                    } catch {}
+                    console.error('[RANK] Fatal /rank error (Wispbyte shared IP may be Cloudflare 429 banned):', rankErr?.message || rankErr);
                     return;
                 }
             }`;
@@ -472,55 +423,23 @@ if (typeof client !== 'undefined' && client?.rest?.on) {
     downloadBtn.disabled = true;
 
     let code = rawCode.replace(/\r\n/g, '\n');
-    let applied = 0;
 
-    // 1. Ensure IPv4-first + Happy Eyeballs guard is present
-    if (!code.includes('PARLEY_NET_FIX_V3')) {
-      code = NET_FIX_HEADER + '\n' + code;
-      log('✅ [1/3] Added Wispbyte IPv4-first DNS & Happy-Eyeballs guard', 'ok');
-      applied++;
-    } else {
-      log('ℹ️ [1/3] Wispbyte IPv4-first guard already present', 'info');
+    const res = replaceBlockByRegex(code, /if\s*\(\s*commandName\s*===\s*['"]rank['"]\s*\)\s*\{/, NEW_RANK_V5);
+    if (!res.replaced) {
+      log('❌ Could not locate if (commandName === "rank") handler in this file!', 'err');
+      return;
     }
+    code = res.code;
+    log('✅ Upgraded /rank to V5 (direct interaction.reply — skips deferReply & /webhooks/ 429 route)', 'ok');
 
-    // 2. Inject REST 429 & HTTP >= 400 logger right before client.login(
-    if (!code.includes('PARLEY_REST_DIAG_V4')) {
-      const loginRegex = /^[ \t]*(?:await[ \t]+)?client\.login\s*\(/m;
-      const m = loginRegex.exec(code);
-      if (m) {
-        code = code.slice(0, m.index) + REST_DIAG_SNIPPET + '\n' + code.slice(m.index);
-        log('✅ [2/3] Added REST 429 rate-limit & HTTP error logging before client.login()', 'ok');
-        applied++;
-      } else {
-        log('⚠️ [2/3] Could not locate standalone client.login() line — REST logger skipped', 'warn');
-      }
-    } else {
-      log('ℹ️ [2/3] REST 429 diagnostic logger already present', 'info');
-    }
-
-    // 3. Upgrade /rank handler to PARLEY_RANK_SAFE_V4 (abortable direct webhook PATCH)
-    {
-      const res = replaceBlockByRegex(code, /if\s*\(\s*commandName\s*===\s*['"]rank['"]\s*\)\s*\{/, NEW_RANK_V4);
-      if (res.replaced) {
-        code = res.code;
-        log('✅ [3/3] Upgraded /rank to V4 (abortable webhook PATCH + embed fallback + PNG size logs)', 'ok');
-        applied++;
-      } else {
-        log('❌ [3/3] Could not locate if (commandName === "rank") handler!', 'err');
-        return;
-      }
-    }
-
-    // Final JS Syntax Verification
     try {
       new Function('exports', 'require', 'module', '__filename', '__dirname', code);
-      log(`\n🎉 SYNTAX CHECK PASSED (0 errors)! ${applied} patch(es) applied.`, 'ok');
+      log('\n🎉 SYNTAX CHECK PASSED (0 errors)!', 'ok');
       log('👉 Click "Download Fixed index.js", upload to Wispbyte (/home/container/index.js), restart, and run /rank.', 'info');
       patchedOutput = code;
       downloadBtn.disabled = false;
     } catch (syntaxErr) {
       log(`\n❌ SYNTAX CHECK FAILED: ${syntaxErr.message}`, 'err');
-      log('Download disabled to protect your bot file.', 'err');
       patchedOutput = null;
       downloadBtn.disabled = true;
     }
