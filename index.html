@@ -3,25 +3,27 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Parley Bot V5 Direct-Reply Patcher</title>
+<title>Parley Bot — Webhook 429 / 401 Patcher</title>
 <style>
   :root {
     --bg: #0b1020;
-    --card: #131a30;
-    --border: #263257;
+    --panel: #131a2e;
+    --panel-2: #1a233d;
+    --border: #2a365c;
+    --text: #e6ecf8;
+    --muted: #9aa7c7;
     --accent: #3cc9bd;
+    --accent-2: #5865f2;
     --ok: #2ecc71;
     --warn: #f39c12;
-    --err: #ff5c72;
-    --text: #e8eefc;
-    --muted: #93a3c7;
+    --err: #e74c3c;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
     min-height: 100vh;
-    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    background: radial-gradient(circle at top right, #192447, var(--bg) 55%);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top right, #18254a 0%, var(--bg) 55%);
     color: var(--text);
     display: flex;
     justify-content: center;
@@ -30,52 +32,76 @@
   .wrap {
     width: 100%;
     max-width: 820px;
-    background: var(--card);
+    background: var(--panel);
     border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 26px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
   }
   h1 {
     margin: 0 0 6px;
-    font-size: 1.45rem;
+    font-size: 1.35rem;
     display: flex;
     align-items: center;
     gap: 10px;
-    flex-wrap: wrap;
   }
   .badge {
     font-size: 0.72rem;
-    background: rgba(60, 201, 189, 0.16);
-    color: var(--accent);
-    border: 1px solid rgba(60, 201, 189, 0.45);
     padding: 3px 9px;
     border-radius: 999px;
+    background: rgba(60, 201, 189, 0.16);
+    border: 1px solid rgba(60, 201, 189, 0.45);
+    color: var(--accent);
     font-weight: 700;
   }
-  p.sub {
-    margin: 0 0 20px;
+  .sub {
+    margin: 0 0 18px;
     color: var(--muted);
-    font-size: 0.94rem;
-    line-height: 1.5;
+    font-size: 0.92rem;
+    line-height: 1.45;
   }
   .drop {
-    display: block;
-    border: 2px dashed #394b82;
-    border-radius: 14px;
-    padding: 30px 20px;
+    border: 2px dashed var(--border);
+    background: var(--panel-2);
+    border-radius: 12px;
+    padding: 30px 18px;
     text-align: center;
-    background: rgba(11, 16, 32, 0.55);
     cursor: pointer;
-    transition: 0.2s border-color, 0.2s background;
+    transition: border-color 0.2s, background 0.2s;
   }
-  .drop:hover, .drop.drag {
+  .drop.dragover {
     border-color: var(--accent);
     background: rgba(60, 201, 189, 0.08);
   }
-  .drop input { display: none; }
-  .drop strong { display: block; font-size: 1.05rem; margin-bottom: 6px; }
-  .drop span { color: var(--muted); font-size: 0.88rem; }
+  .drop strong { display: block; font-size: 1rem; margin-bottom: 6px; }
+  .drop span { color: var(--muted); font-size: 0.86rem; }
+  input[type="file"] { display: none; }
+  .checks {
+    margin-top: 18px;
+    display: grid;
+    gap: 8px;
+  }
+  .item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    font-size: 0.88rem;
+  }
+  .tag {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .tag.ok { background: rgba(46, 204, 113, 0.16); color: var(--ok); }
+  .tag.warn { background: rgba(243, 156, 18, 0.16); color: var(--warn); }
+  .tag.err { background: rgba(231, 76, 60, 0.18); color: var(--err); }
   .actions {
     margin-top: 18px;
     display: flex;
@@ -83,387 +109,562 @@
     gap: 10px;
   }
   button {
-    border: none;
+    border: 0;
     border-radius: 10px;
-    padding: 12px 18px;
+    padding: 11px 16px;
+    font-size: 0.92rem;
     font-weight: 700;
-    font-size: 0.94rem;
     cursor: pointer;
-    transition: 0.15s opacity, 0.15s transform;
+    transition: opacity 0.15s, transform 0.1s;
   }
-  button:disabled { opacity: 0.45; cursor: not-allowed; }
-  button:not(:disabled):active { transform: scale(0.98); }
-  .btn-primary {
-    background: linear-gradient(135deg, var(--accent), #27a99f);
-    color: #061414;
-  }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button:not(:disabled):active { transform: translateY(1px); }
+  .btn-primary { background: var(--accent); color: #071316; }
+  .btn-sec { background: var(--accent-2); color: #fff; }
+  .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
   .log {
-    margin-top: 18px;
-    background: #0a0f1e;
+    margin-top: 16px;
+    background: #080c17;
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px;
+    border-radius: 10px;
+    padding: 12px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.84rem;
-    line-height: 1.6;
-    max-height: 340px;
-    overflow-y: auto;
+    font-size: 0.8rem;
+    color: #c7d5f0;
+    max-height: 220px;
+    overflow: auto;
     white-space: pre-wrap;
   }
-  .ok { color: var(--ok); }
-  .warn { color: var(--warn); }
-  .err { color: var(--err); }
-  .info { color: var(--accent); }
+  .hidden { display: none; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>🛠️ Parley Bot V5 Patcher <span class="badge">Bypass Cloudflare /webhooks/ 429</span></h1>
-  <p class="sub">
-    Upload your current Wispbyte <code>index.js</code>. Switches <code>/rank</code> to render the PNG first (~600ms) and reply directly via <code>interaction.reply()</code> — skipping <code>deferReply()</code> and the Cloudflare-blocked <code>/webhooks/</code> route entirely.
-  </p>
+  <div class="wrap">
+    <h1>Parley Bot Patcher <span class="badge">WEBHOOK 429 / 401 FIX V1</span></h1>
+    <p class="sub">
+      Upload your <code>index 20.js</code> (or <code>index.js</code>) to fix
+      <code>[REST HTTP 429] PATCH /webhooks/.../messages/@original</code> retry loops,
+      <code>[REST HTTP 401] Invalid Webhook Token</code> crashes, and add automatic channel/message fallback.
+      Everything runs 100% locally in your browser.
+    </p>
 
-  <label class="drop" id="dropZone">
-    <input type="file" id="fileInput" accept=".js,.txt" />
-    <strong>📂 Click or drag &amp; drop your <code>index.js</code> here</strong>
-    <span id="fileLabel">No file selected yet</span>
-  </label>
+    <label class="drop" id="dropZone">
+      <strong>Drop <code>index 20.js</code> here or click to browse</strong>
+      <span>Supports re-patching previously patched files • Verifies JS syntax before download</span>
+      <input type="file" id="fileInput" accept=".js,.mjs,.cjs,text/javascript" />
+    </label>
 
-  <div class="actions">
-    <button class="btn-primary" id="downloadBtn" disabled>⬇️ Download Fixed index.js</button>
+    <div class="checks hidden" id="checks"></div>
+
+    <div class="actions hidden" id="actions">
+      <button class="btn-primary" id="downloadBtn" disabled>Download Patched File</button>
+      <button class="btn-sec" id="copyBtn" disabled>Copy Patched Code</button>
+      <button class="btn-ghost" id="resetBtn">Upload Another File</button>
+    </div>
+
+    <div class="log hidden" id="logBox"></div>
   </div>
 
-  <div class="log" id="logBox"><span class="info">Waiting for file upload...</span></div>
-</div>
-
 <script>
-(() => {
+(function () {
   const dropZone = document.getElementById('dropZone');
   const fileInput = document.getElementById('fileInput');
-  const fileLabel = document.getElementById('fileLabel');
-  const downloadBtn = document.getElementById('downloadBtn');
+  const checksEl = document.getElementById('checks');
+  const actionsEl = document.getElementById('actions');
   const logBox = document.getElementById('logBox');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const resetBtn = document.getElementById('resetBtn');
 
-  let patchedOutput = null;
+  let patchedOutput = '';
+  let outputFilename = 'index.patched.js';
 
-  function log(msg, cls = '') {
-    const line = document.createElement('div');
-    if (cls) line.className = cls;
-    line.textContent = msg;
-    logBox.appendChild(line);
+  const HELPER_BLOCK = [
+    '// === PARLEY_WEBHOOK_429_FIX_V1_START ===',
+    '// Fixes [REST HTTP 429] PATCH /webhooks/.../messages/@original retry loops & 401 Invalid Webhook Token crashes',
+    'const PARLEY_WEBHOOK_STATE = {',
+    '    cooldownUntil: 0,',
+    '    deadTokens: new Map(),',
+    '    activeAborts: new Map()',
+    '};',
+    '',
+    'function _parleyExtractWebhookToken(routeOrPath) {',
+    '    const m = String(routeOrPath || \'\').match(/\\/webhooks\\/\\d+\\/([^/?#]+)/);',
+    '    return m ? m[1] : null;',
+    '}',
+    '',
+    'function _parleyIsWebhookRoute(routeOrPath) {',
+    '    return String(routeOrPath || \'\').includes(\'/webhooks/\');',
+    '}',
+    '',
+    'function _parleyMarkWebhookTokenDead(token) {',
+    '    if (!token) return;',
+    '    PARLEY_WEBHOOK_STATE.deadTokens.set(token, Date.now() + 20 * 60 * 1000);',
+    '    const set = PARLEY_WEBHOOK_STATE.activeAborts.get(token);',
+    '    if (set) {',
+    '        for (const ac of set) {',
+    '            try { ac.abort(new Error(\'Webhook token invalid/expired (401/404)\')); } catch {}',
+    '        }',
+    '        PARLEY_WEBHOOK_STATE.activeAborts.delete(token);',
+    '    }',
+    '}',
+    '',
+    'function _parleyIsWebhookTokenDead(token) {',
+    '    if (!token) return false;',
+    '    const exp = PARLEY_WEBHOOK_STATE.deadTokens.get(token);',
+    '    if (!exp) return false;',
+    '    if (Date.now() > exp) {',
+    '        PARLEY_WEBHOOK_STATE.deadTokens.delete(token);',
+    '        return false;',
+    '    }',
+    '    return true;',
+    '}',
+    '',
+    'function _parleyTripWebhookCooldown(ms = 20000, tokenToAbort = null) {',
+    '    const dur = Math.min(Math.max(Number(ms) || 20000, 8000), 45000);',
+    '    PARLEY_WEBHOOK_STATE.cooldownUntil = Math.max(PARLEY_WEBHOOK_STATE.cooldownUntil, Date.now() + dur);',
+    '    if (tokenToAbort) {',
+    '        const set = PARLEY_WEBHOOK_STATE.activeAborts.get(tokenToAbort);',
+    '        if (set) {',
+    '            for (const ac of set) {',
+    '                try { ac.abort(new Error(\'Webhook 429 cooldown active\')); } catch {}',
+    '            }',
+    '            PARLEY_WEBHOOK_STATE.activeAborts.delete(tokenToAbort);',
+    '        }',
+    '    }',
+    '}',
+    '',
+    'setInterval(() => {',
+    '    const now = Date.now();',
+    '    for (const [tok, exp] of PARLEY_WEBHOOK_STATE.deadTokens) {',
+    '        if (now > exp) PARLEY_WEBHOOK_STATE.deadTokens.delete(tok);',
+    '    }',
+    '}, 5 * 60 * 1000).unref?.();',
+    '',
+    'const PARLEY_REST_OPTIONS = {',
+    '    retries: 1,',
+    '    timeout: 12000,',
+    '    rejectOnRateLimit: (rl) => {',
+    '        const route = String(rl?.route || rl?.url || \'\');',
+    '        const waitMs = Number(rl?.timeToReset ?? rl?.retryAfter ?? 0);',
+    '        if (route.includes(\'/webhooks\')) {',
+    '            _parleyTripWebhookCooldown(waitMs || 20000, _parleyExtractWebhookToken(route));',
+    '            return true;',
+    '        }',
+    '        if (waitMs > 8000) return true;',
+    '        return false;',
+    '    }',
+    '};',
+    '',
+    'function attachParleyRestWebhookGuard(targetClient) {',
+    '    if (!targetClient?.rest || targetClient.rest._parleyWebhookGuardAttached) return;',
+    '    targetClient.rest._parleyWebhookGuardAttached = true;',
+    '    const rest = targetClient.rest;',
+    '',
+    '    rest.on(\'response\', (req, res) => {',
+    '        try {',
+    '            const p = String(req?.path || req?.route || \'\');',
+    '            if (!_parleyIsWebhookRoute(p)) return;',
+    '            const tok = _parleyExtractWebhookToken(p);',
+    '            const status = Number(res?.status || 0);',
+    '            if (status === 429) {',
+    '                const retryHdr = Number(res?.headers?.get?.(\'retry-after\') || res?.headers?.[\'retry-after\'] || 0);',
+    '                _parleyTripWebhookCooldown(retryHdr > 0 ? retryHdr * 1000 : 20000, tok);',
+    '            } else if (status === 401 || status === 404) {',
+    '                _parleyMarkWebhookTokenDead(tok);',
+    '            }',
+    '        } catch {}',
+    '    });',
+    '',
+    '    rest.on(\'rateLimited\', (info) => {',
+    '        try {',
+    '            const r = String(info?.route || info?.url || \'\');',
+    '            if (_parleyIsWebhookRoute(r)) {',
+    '                _parleyTripWebhookCooldown(Number(info?.timeToReset ?? info?.retryAfter ?? 20000), _parleyExtractWebhookToken(r));',
+    '            }',
+    '        } catch {}',
+    '    });',
+    '',
+    '    if (typeof rest.request === \'function\') {',
+    '        const origRequest = rest.request.bind(rest);',
+    '        rest.request = async function parleyGuardedRestRequest(options) {',
+    '            const routePath = String(options?.fullRoute || options?.route || \'\');',
+    '            if (!_parleyIsWebhookRoute(routePath)) {',
+    '                return origRequest(options);',
+    '            }',
+    '',
+    '            const tok = _parleyExtractWebhookToken(routePath);',
+    '            if (_parleyIsWebhookTokenDead(tok)) {',
+    '                const err = new Error(\'Skipped expired/invalid webhook token\');',
+    '                err.code = 50027;',
+    '                err.status = 401;',
+    '                err.parleyWebhookGuard = true;',
+    '                throw err;',
+    '            }',
+    '',
+    '            if (Date.now() < PARLEY_WEBHOOK_STATE.cooldownUntil) {',
+    '                const err = new Error(\'Webhook route in 429 cooldown\');',
+    '                err.status = 429;',
+    '                err.parleyWebhookGuard = true;',
+    '                throw err;',
+    '            }',
+    '',
+    '            const ac = new AbortController();',
+    '            if (options?.signal) {',
+    '                if (options.signal.aborted) ac.abort(options.signal.reason);',
+    '                else options.signal.addEventListener(\'abort\', () => ac.abort(options.signal.reason), { once: true });',
+    '            }',
+    '',
+    '            if (tok) {',
+    '                let set = PARLEY_WEBHOOK_STATE.activeAborts.get(tok);',
+    '                if (!set) {',
+    '                    set = new Set();',
+    '                    PARLEY_WEBHOOK_STATE.activeAborts.set(tok, set);',
+    '                }',
+    '                set.add(ac);',
+    '            }',
+    '',
+    '            const hardTimer = setTimeout(() => {',
+    '                ac.abort(new Error(\'Webhook request exceeded 7s safety timeout\'));',
+    '            }, 7000);',
+    '            hardTimer.unref?.();',
+    '',
+    '            try {',
+    '                return await origRequest(Object.assign({}, options, { signal: ac.signal }));',
+    '            } catch (err) {',
+    '                const status = Number(err?.status || 0);',
+    '                const code = Number(err?.code || 0);',
+    '                const msg = String(err?.message || \'\');',
+    '                if (status === 429 || err?.name === \'RateLimitError\' || /rate\\s*limit/i.test(msg)) {',
+    '                    _parleyTripWebhookCooldown(Number(err?.retryAfter || err?.timeToReset || 20000), tok);',
+    '                } else if (status === 401 || code === 50027 || code === 10015 || code === 10062 || /Invalid Webhook Token/i.test(msg)) {',
+    '                    _parleyMarkWebhookTokenDead(tok);',
+    '                }',
+    '                throw err;',
+    '            } finally {',
+    '                clearTimeout(hardTimer);',
+    '                if (tok) {',
+    '                    const set = PARLEY_WEBHOOK_STATE.activeAborts.get(tok);',
+    '                    if (set) {',
+    '                        set.delete(ac);',
+    '                        if (set.size === 0) PARLEY_WEBHOOK_STATE.activeAborts.delete(tok);',
+    '                    }',
+    '                }',
+    '            }',
+    '        };',
+    '    }',
+    '}',
+    '',
+    'function _parleyIsRecoverableWebhookError(err) {',
+    '    if (!err) return false;',
+    '    if (err.parleyWebhookGuard) return true;',
+    '    const status = Number(err.status || 0);',
+    '    const code = Number(err.code || 0);',
+    '    const name = String(err.name || \'\');',
+    '    const msg = String(err.message || \'\');',
+    '    return (',
+    '        status === 429 ||',
+    '        status === 401 ||',
+    '        status === 404 ||',
+    '        code === 50027 ||',
+    '        code === 10062 ||',
+    '        code === 10015 ||',
+    '        code === 10008 ||',
+    '        name === \'RateLimitError\' ||',
+    '        name === \'AbortError\' ||',
+    '        /Invalid Webhook Token|Unknown interaction|Unknown Webhook|rate\\s*limit|aborted|timed out/i.test(msg)',
+    '    );',
+    '}',
+    '',
+    'function _parleyToSafeChannelPayload(options, userId, includeMention = true) {',
+    '    if (options === null || options === undefined) return null;',
+    '    if (typeof options === \'string\') {',
+    '        const txt = includeMention && userId && !options.includes(`<@${userId}>`) ? `<@${userId}> ${options}` : options;',
+    '        return { content: txt.slice(0, 2000) };',
+    '    }',
+    '    const out = {};',
+    '    if (options.content !== undefined && options.content !== null) {',
+    '        let c = String(options.content);',
+    '        if (includeMention && userId && !c.includes(`<@${userId}>`) && c.length < 1960) {',
+    '            c = `<@${userId}> ${c}`;',
+    '        }',
+    '        out.content = c.slice(0, 2000);',
+    '    } else if (includeMention && userId) {',
+    '        out.content = `<@${userId}>`;',
+    '    }',
+    '    if (Array.isArray(options.embeds)) out.embeds = options.embeds;',
+    '    if (Array.isArray(options.files)) out.files = options.files;',
+    '    if (Array.isArray(options.components)) out.components = options.components;',
+    '    if (options.allowedMentions) out.allowedMentions = options.allowedMentions;',
+    '    if (!out.content && !(out.embeds && out.embeds.length) && !(out.files && out.files.length)) return null;',
+    '    return out;',
+    '}',
+    '',
+    'function installSafeInteractionWebhookGuard(interaction) {',
+    '    if (!interaction || interaction._parleySafeGuardInstalled) return;',
+    '    interaction._parleySafeGuardInstalled = true;',
+    '    interaction._parleyCreatedAt = Date.now();',
+    '    interaction._parleyEphemeral = false;',
+    '    interaction._parleyDeferFailed = false;',
+    '',
+    '    const isTokenExpired = () => (Date.now() - interaction._parleyCreatedAt) > 14 * 60 * 1000;',
+    '',
+    '    const fallbackDeliver = async (options, allowMessageEdit = false) => {',
+    '        if (interaction._parleyEphemeral) return null;',
+    '        if (allowMessageEdit && interaction.message && interaction.message.editable) {',
+    '            try {',
+    '                const editPayload = _parleyToSafeChannelPayload(options, null, false);',
+    '                if (editPayload) return await interaction.message.edit(editPayload);',
+    '            } catch {}',
+    '        }',
+    '        if (interaction.channel && typeof interaction.channel.send === \'function\') {',
+    '            try {',
+    '                const chanPayload = _parleyToSafeChannelPayload(options, interaction.user?.id, true);',
+    '                if (chanPayload) return await interaction.channel.send(chanPayload);',
+    '            } catch {}',
+    '        }',
+    '        return null;',
+    '    };',
+    '',
+    '    if (typeof interaction.deferReply === \'function\') {',
+    '        const origDeferReply = interaction.deferReply.bind(interaction);',
+    '        interaction.deferReply = async function safeDeferReply(options) {',
+    '            if (options && (options.ephemeral || (Number(options.flags || 0) & 64))) {',
+    '                interaction._parleyEphemeral = true;',
+    '            }',
+    '            try {',
+    '                return await origDeferReply(options);',
+    '            } catch (err) {',
+    '                if (_parleyIsRecoverableWebhookError(err)) {',
+    '                    interaction._parleyDeferFailed = true;',
+    '                    console.warn(`[WEBHOOK-GUARD] deferReply fallback armed (${err?.status || err?.code || err?.message})`);',
+    '                    return null;',
+    '                }',
+    '                throw err;',
+    '            }',
+    '        };',
+    '    }',
+    '',
+    '    if (typeof interaction.deferUpdate === \'function\') {',
+    '        const origDeferUpdate = interaction.deferUpdate.bind(interaction);',
+    '        interaction.deferUpdate = async function safeDeferUpdate(options) {',
+    '            try {',
+    '                return await origDeferUpdate(options);',
+    '            } catch (err) {',
+    '                if (_parleyIsRecoverableWebhookError(err)) {',
+    '                    interaction._parleyDeferFailed = true;',
+    '                    return null;',
+    '                }',
+    '                throw err;',
+    '            }',
+    '        };',
+    '    }',
+    '',
+    '    if (typeof interaction.editReply === \'function\') {',
+    '        const origEditReply = interaction.editReply.bind(interaction);',
+    '        interaction.editReply = async function safeEditReply(options) {',
+    '            const isComponent = typeof interaction.isMessageComponent === \'function\' && interaction.isMessageComponent();',
+    '            if (interaction._parleyDeferFailed || isTokenExpired() || _parleyIsWebhookTokenDead(interaction.token)) {',
+    '                return fallbackDeliver(options, isComponent);',
+    '            }',
+    '            try {',
+    '                return await origEditReply(options);',
+    '            } catch (err) {',
+    '                if (_parleyIsRecoverableWebhookError(err)) {',
+    '                    console.warn(`[WEBHOOK-GUARD] editReply fallback triggered (${err?.status || err?.code || err?.message})`);',
+    '                    return fallbackDeliver(options, isComponent);',
+    '                }',
+    '                throw err;',
+    '            }',
+    '        };',
+    '    }',
+    '',
+    '    if (typeof interaction.followUp === \'function\') {',
+    '        const origFollowUp = interaction.followUp.bind(interaction);',
+    '        interaction.followUp = async function safeFollowUp(options) {',
+    '            const reqEphemeral = Boolean(options && typeof options === \'object\' && (options.ephemeral || (Number(options.flags || 0) & 64)));',
+    '            if (interaction._parleyDeferFailed || isTokenExpired() || _parleyIsWebhookTokenDead(interaction.token)) {',
+    '                return reqEphemeral ? null : fallbackDeliver(options, false);',
+    '            }',
+    '            try {',
+    '                return await origFollowUp(options);',
+    '            } catch (err) {',
+    '                if (_parleyIsRecoverableWebhookError(err)) {',
+    '                    console.warn(`[WEBHOOK-GUARD] followUp fallback triggered (${err?.status || err?.code || err?.message})`);',
+    '                    return reqEphemeral ? null : fallbackDeliver(options, false);',
+    '                }',
+    '                throw err;',
+    '            }',
+    '        };',
+    '    }',
+    '',
+    '    if (typeof interaction.reply === \'function\') {',
+    '        const origReply = interaction.reply.bind(interaction);',
+    '        interaction.reply = async function safeReply(options) {',
+    '            const reqEphemeral = Boolean(options && typeof options === \'object\' && (options.ephemeral || (Number(options.flags || 0) & 64)));',
+    '            if (reqEphemeral) interaction._parleyEphemeral = true;',
+    '            try {',
+    '                return await origReply(options);',
+    '            } catch (err) {',
+    '                if (_parleyIsRecoverableWebhookError(err)) {',
+    '                    console.warn(`[WEBHOOK-GUARD] reply fallback triggered (${err?.status || err?.code || err?.message})`);',
+    '                    return reqEphemeral ? null : fallbackDeliver(options, false);',
+    '                }',
+    '                throw err;',
+    '            }',
+    '        };',
+    '    }',
+    '}',
+    '// === PARLEY_WEBHOOK_429_FIX_V1_END ==='
+  ].join('\n');
+
+  function stripExistingPatch(src) {
+    let s = src;
+    s = s.replace(/\/\/ === PARLEY_WEBHOOK_429_FIX_V1_START ===[\s\S]*?\/\/ === PARLEY_WEBHOOK_429_FIX_V1_END ===\r?\n?/g, '');
+    s = s.replace(/[\t ]*rest:\s*PARLEY_REST_OPTIONS,\s*\/\* PARLEY_WEBHOOK_429_REST_OPT \*\/\r?\n?/g, '');
+    s = s.replace(/[\t ]*attachParleyRestWebhookGuard\([^)]+\);\s*\/\* PARLEY_WEBHOOK_429_ATTACH \*\/\r?\n?/g, '');
+    s = s.replace(/[\t ]*installSafeInteractionWebhookGuard\([^)]+\);\s*\/\* PARLEY_WEBHOOK_429_GUARD \*\/\r?\n?/g, '');
+    return s;
   }
 
-  function clearLog() {
-    logBox.innerHTML = '';
-  }
-
-  const REGEX_PREV_KEYWORDS = new Set([
-    'return', 'throw', 'case', 'in', 'of', 'typeof', 'void',
-    'delete', 'await', 'yield', 'else', 'do', 'new'
-  ]);
-  const REGEX_PREV_CHARS = new Set([
-    '(', ',', '=', ':', '[', '!', '&', '|', '?', '{', '}', ';', '~', '^', '+', '-', '*', '%', '<', '>'
-  ]);
-
-  function findMatchingBrace(src, openIdx) {
-    let depth = 0;
-    let i = openIdx;
-    const len = src.length;
-    const tplStack = [];
-
-    function prevTokenAllowsRegex(pos) {
-      let j = pos - 1;
-      while (j >= 0 && /\s/.test(src[j])) j--;
-      if (j < 0) return true;
-      const ch = src[j];
-      if (REGEX_PREV_CHARS.has(ch)) return true;
-      if (/[a-zA-Z0-9_$]/.test(ch)) {
-        let k = j;
-        while (k >= 0 && /[a-zA-Z0-9_$]/.test(src[k])) k--;
-        const word = src.slice(k + 1, j + 1);
-        return REGEX_PREV_KEYWORDS.has(word);
-      }
-      return false;
+  function applyPatch(originalCode) {
+    const results = [];
+    const logs = [];
+    const hadPrevious = originalCode.includes('PARLEY_WEBHOOK_429_FIX_V1_START');
+    let code = stripExistingPatch(originalCode);
+    if (hadPrevious) {
+      logs.push('Detected previous PARLEY_WEBHOOK_429_FIX_V1 — cleanly re-applying latest patch.');
     }
 
-    while (i < len) {
-      const ch = src[i];
-      const next = src[i + 1];
-
-      if (ch === '/' && next === '/') {
-        i += 2;
-        while (i < len && src[i] !== '\n') i++;
-        continue;
-      }
-      if (ch === '/' && next === '*') {
-        i += 2;
-        while (i < len && !(src[i] === '*' && src[i + 1] === '/')) i++;
-        i += 2;
-        continue;
-      }
-      if (ch === "'" || ch === '"') {
-        const q = ch;
-        i++;
-        while (i < len) {
-          if (src[i] === '\\') { i += 2; continue; }
-          if (src[i] === q) { i++; break; }
-          i++;
-        }
-        continue;
-      }
-      if (ch === '`') {
-        i++;
-        while (i < len) {
-          if (src[i] === '\\') { i += 2; continue; }
-          if (src[i] === '$' && src[i + 1] === '{') {
-            tplStack.push(depth);
-            depth++;
-            i += 2;
-            break;
-          }
-          if (src[i] === '`') { i++; break; }
-          i++;
-        }
-        continue;
-      }
-      if (ch === '/' && prevTokenAllowsRegex(i)) {
-        i++;
-        let inClass = false;
-        while (i < len) {
-          if (src[i] === '\\') { i += 2; continue; }
-          if (src[i] === '[') { inClass = true; i++; continue; }
-          if (src[i] === ']') { inClass = false; i++; continue; }
-          if (src[i] === '/' && !inClass) {
-            i++;
-            while (i < len && /[a-z]/i.test(src[i])) i++;
-            break;
-          }
-          if (src[i] === '\n') break;
-          i++;
-        }
-        continue;
-      }
-
-      if (ch === '{') {
-        depth++;
-      } else if (ch === '}') {
-        depth--;
-        if (tplStack.length > 0 && depth === tplStack[tplStack.length - 1]) {
-          tplStack.pop();
-          i++;
-          while (i < len) {
-            if (src[i] === '\\') { i += 2; continue; }
-            if (src[i] === '$' && src[i + 1] === '{') {
-              tplStack.push(depth);
-              depth++;
-              i += 2;
-              break;
-            }
-            if (src[i] === '`') { i++; break; }
-            i++;
-          }
-          continue;
-        }
-        if (depth === 0) return i;
-      }
-      i++;
+    // 1. Inject helper engine before createDiscordClient
+    const clientFnRe = /(function\s+createDiscordClient\s*\()/;
+    if (clientFnRe.test(code)) {
+      code = code.replace(clientFnRe, HELPER_BLOCK + '\n\n$1');
+      results.push({ label: '1. Inject Webhook 429/401 Circuit Breaker & Safe Fallback Engine', status: 'ok', text: 'APPLIED' });
+    } else {
+      results.push({ label: '1. Inject Webhook 429/401 Circuit Breaker & Safe Fallback Engine', status: 'err', text: 'ANCHOR MISSING' });
+      logs.push('ERROR: Could not find "function createDiscordClient(" in uploaded file.');
     }
-    return -1;
-  }
 
-  function replaceBlockByRegex(src, startRegex, replacement) {
-    const match = startRegex.exec(src);
-    if (!match) return { code: src, replaced: false };
-    const startIdx = match.index;
-    const openBraceIdx = src.indexOf('{', startIdx + match[0].length - 1);
-    if (openBraceIdx === -1) return { code: src, replaced: false };
-    const closeBraceIdx = findMatchingBrace(src, openBraceIdx);
-    if (closeBraceIdx === -1) return { code: src, replaced: false };
-    return {
-      code: src.slice(0, startIdx) + replacement + src.slice(closeBraceIdx + 1),
-      replaced: true
-    };
-  }
-
-  const NEW_RANK_V5 = `if (commandName === 'rank') {
-                /* PARLEY_RANK_SAFE_V5 (Direct interaction.reply — bypasses Cloudflare-banned /webhooks/ route) */
-                const _rankStart = Date.now();
-                console.log(\`[RANK] /rank invoked by \${user.tag} in \${guild.name}\`);
-                const _withTimeout = (promise, ms, label) => {
-                    let timer;
-                    return Promise.race([
-                        promise,
-                        new Promise((_, reject) => {
-                            timer = setTimeout(() => reject(new Error(\`\${label} timed out after \${ms}ms\`)), ms);
-                            timer.unref?.();
-                        })
-                    ]).finally(() => clearTimeout(timer));
-                };
-                try {
-                    const targetUser = interaction.options.getUser('user') || user;
-                    const targetMember =
-                        interaction.options.getMember('user') ||
-                        (targetUser.id === user.id ? member : null) ||
-                        guild.members.cache.get(targetUser.id) ||
-                        (await fetchMemberCached(guild, targetUser.id, 400));
-
-                    const uData = ensureUserXP(gData, targetUser.id);
-                    const curLevel = Number.isFinite(Number(uData.level)) ? Math.max(0, Math.floor(Number(uData.level))) : 0;
-                    const curXp = Number.isFinite(Number(uData.xp)) ? Math.max(0, Math.floor(Number(uData.xp))) : 0;
-                    const totalXp = Number.isFinite(Number(uData.totalXp)) ? Math.max(0, Math.floor(Number(uData.totalXp))) : curXp;
-                    const needed = Math.max(1, xpForNextLevel(curLevel));
-
-                    const sorted = Object.entries(gData.users || {})
-                        .filter(([, v]) => v && typeof v === 'object')
-                        .sort((a, b) => ((Number(b[1].level) || 0) - (Number(a[1].level) || 0)) || ((Number(b[1].xp) || 0) - (Number(a[1].xp) || 0)));
-                    const rankIdx = sorted.findIndex(([id]) => id === targetUser.id);
-                    const rankPos = rankIdx >= 0 ? rankIdx + 1 : sorted.length + 1;
-                    const mult = getMemberMultiplier(gData, targetMember);
-                    const nextRole = getNextLevelRole(gData, curLevel);
-                    const displayName = targetMember?.displayName || targetUser.globalName || targetUser.username || 'Member';
-                    const cardColor = gData.settings?.levelUpCardColor || '#9B59B6';
-                    const pct = Math.min(100, Math.max(0, Math.round((curXp / needed) * 100)));
-
-                    const rankEmbed = new EmbedBuilder()
-                        .setColor(parseColor(cardColor, 0x9b59b6))
-                        .setAuthor({
-                            name: \`\${targetUser.username} — Rank #\${rankPos} in \${guild.name}\`,
-                            iconURL: targetUser.displayAvatarURL()
-                        })
-                        .addFields(
-                            { name: 'Level', value: \`**\${curLevel}**\`, inline: true },
-                            { name: 'XP Progress', value: \`**\${curXp} / \${needed}** (\${pct}%)\`, inline: true },
-                            { name: 'Multiplier', value: \`**\${mult}x**\`, inline: true },
-                            { name: 'Daily Streak', value: \`🔥 **\${uData.streak || 0} Day(s)**\`, inline: true },
-                            { name: 'Messages', value: \`💬 **\${uData.messages || 0}**\`, inline: true },
-                            { name: 'Voice Mins', value: \`🎙️ **\${uData.voiceMins || 0} min**\`, inline: true }
-                        );
-                    if (nextRole) {
-                        rankEmbed.setFooter({ text: \`Next Role Reward: Level \${nextRole.lvl}\` });
-                    }
-
-                    // Render PNG fast (<1.8s) so we can reply directly inside Discord's 3s callback window
-                    let pngBuf = null;
-                    try {
-                        pngBuf = await _withTimeout(
-                            buildMemberCardPNG({
-                                cardType: 'rank',
-                                type: 'rank',
-                                username: displayName,
-                                fallbackUsername: targetUser.username,
-                                avatarUrl: targetUser.displayAvatarURL({ extension: 'png', size: 256 }),
-                                accentHex: cardColor,
-                                badgeText: \`RANK #\${rankPos}  •  \${mult}X XP\`,
-                                titleText: displayName,
-                                subtitleText: \`LEVEL \${curLevel}  |  TOTAL XP: \${totalXp}\`,
-                                metaText: \`STREAK: \${uData.streak || 0}D  |  MSGS: \${uData.messages || 0}  |  VOICE: \${uData.voiceMins || 0}M\`,
-                                progressRatio: curXp / needed,
-                                progressLabel: \`\${curXp} / \${needed} XP (\${pct}%)\`,
-                                circleBadgeText: \`LVL \${curLevel}\`
-                            }),
-                            1800,
-                            'Rank PNG render'
-                        );
-                    } catch (pngErr) {
-                        console.warn('[RANK] PNG build skipped, using embed:', pngErr?.message || pngErr);
-                    }
-
-                    const canAttach = !channel?.permissionsFor || !guild.members.me ||
-                        channel.permissionsFor(guild.members.me)?.has(PermissionsBitField.Flags.AttachFiles);
-
-                    const sendPayload = async (payload, label) => {
-                        if (interaction.replied || interaction.deferred) {
-                            return await _withTimeout(interaction.editReply(payload), 6000, label);
-                        }
-                        return await _withTimeout(interaction.reply(payload), 6000, label);
-                    };
-
-                    if (pngBuf && Buffer.isBuffer(pngBuf) && pngBuf.length > 100 && canAttach) {
-                        console.log(\`[RANK] PNG ready (\${pngBuf.length} bytes) in \${Date.now() - _rankStart}ms — sending direct reply...\`);
-                        const attachment = new AttachmentBuilder(pngBuf, { name: 'rank-card.png' });
-                        rankEmbed.setImage('attachment://rank-card.png');
-                        try {
-                            await sendPayload({ embeds: [rankEmbed], files: [attachment] }, 'Direct PNG reply');
-                            console.log(\`[RANK] Sent direct PNG rank card in \${Date.now() - _rankStart}ms\`);
-                            return;
-                        } catch (replyErr) {
-                            console.warn('[RANK] Direct PNG reply failed, trying embed fallback:', replyErr?.message || replyErr);
-                            rankEmbed.setImage(null);
-                        }
-                    }
-
-                    rankEmbed
-                        .setThumbnail(targetUser.displayAvatarURL({ size: 256 }))
-                        .setDescription(\`**Rank #\${rankPos}** • Level **\${curLevel}**\\n\${makeProgressBar(curXp, needed, 14)} **\${pct}%**\`);
-
-                    if (!interaction.replied && !interaction.deferred) {
-                        try {
-                            await _withTimeout(interaction.reply({ embeds: [rankEmbed] }), 6000, 'Direct embed reply');
-                            console.log(\`[RANK] Sent direct embed rank card in \${Date.now() - _rankStart}ms\`);
-                            return;
-                        } catch (embedErr) {
-                            console.warn('[RANK] Direct embed reply failed, trying channel.send:', embedErr?.message || embedErr);
-                        }
-                    }
-
-                    if (channel && typeof channel.send === 'function') {
-                        await _withTimeout(channel.send({ content: \`<@\${user.id}>\`, embeds: [rankEmbed] }), 6000, 'Channel fallback');
-                        console.log(\`[RANK] Sent channel fallback rank card in \${Date.now() - _rankStart}ms\`);
-                    }
-                    return;
-                } catch (rankErr) {
-                    console.error('[RANK] Fatal /rank error (Wispbyte shared IP may be Cloudflare 429 banned):', rankErr?.message || rankErr);
-                    return;
-                }
-            }`;
-
-  function patchSource(rawCode) {
-    clearLog();
-    patchedOutput = null;
-    downloadBtn.disabled = true;
-
-    let code = rawCode.replace(/\r\n/g, '\n');
-
-    const res = replaceBlockByRegex(code, /if\s*\(\s*commandName\s*===\s*['"]rank['"]\s*\)\s*\{/, NEW_RANK_V5);
-    if (!res.replaced) {
-      log('❌ Could not locate if (commandName === "rank") handler in this file!', 'err');
-      return;
+    // 2. Inject rest: PARLEY_REST_OPTIONS into new Client({...}) inside createDiscordClient
+    const restOptRe = /(function\s+createDiscordClient\s*\([^)]*\)\s*\{[\s\S]*?return\s+new\s+Client\s*\(\s*\{\s*\r?\n)([\t ]*intents\s*,)/;
+    if (restOptRe.test(code)) {
+      code = code.replace(restOptRe, '$1$2\n        rest: PARLEY_REST_OPTIONS, /* PARLEY_WEBHOOK_429_REST_OPT */');
+      results.push({ label: '2. Configure Discord REST rejectOnRateLimit & 12s Timeout', status: 'ok', text: 'APPLIED' });
+    } else {
+      results.push({ label: '2. Configure Discord REST rejectOnRateLimit & 12s Timeout', status: 'err', text: 'ANCHOR MISSING' });
+      logs.push('ERROR: Could not find "return new Client({ intents," inside createDiscordClient.');
     }
-    code = res.code;
-    log('✅ Upgraded /rank to V5 (direct interaction.reply — skips deferReply & /webhooks/ 429 route)', 'ok');
 
+    // 3. Attach REST guard inside registerClientEvents
+    const regEventsRe = /(function\s+registerClientEvents\s*\(\s*(\w+)\s*\)\s*\{)/;
+    if (regEventsRe.test(code)) {
+      code = code.replace(regEventsRe, '$1\n    attachParleyRestWebhookGuard($2); /* PARLEY_WEBHOOK_429_ATTACH */');
+      results.push({ label: '3. Hook client.rest Request/Response 429 & 401 Abort Guard', status: 'ok', text: 'APPLIED' });
+    } else {
+      results.push({ label: '3. Hook client.rest Request/Response 429 & 401 Abort Guard', status: 'err', text: 'ANCHOR MISSING' });
+      logs.push('ERROR: Could not find "function registerClientEvents(targetClient) {".');
+    }
+
+    // 4. Install safe interaction wrapper inside InteractionCreate
+    const interactionRe = /(\.on\s*\(\s*Events\.InteractionCreate\s*,\s*async\s*\(\s*(\w+)\s*\)\s*=>\s*\{)/;
+    if (interactionRe.test(code)) {
+      code = code.replace(interactionRe, '$1\n        installSafeInteractionWebhookGuard($2); /* PARLEY_WEBHOOK_429_GUARD */');
+      results.push({ label: '4. Auto-Fallback for editReply / followUp / reply / deferReply', status: 'ok', text: 'APPLIED' });
+    } else {
+      results.push({ label: '4. Auto-Fallback for editReply / followUp / reply / deferReply', status: 'err', text: 'ANCHOR MISSING' });
+      logs.push('ERROR: Could not find "Events.InteractionCreate" listener.');
+    }
+
+    // 5. Upgrade process.on unhandledRejection / uncaughtException for noisy 50027 webhook errors
+    let procUpgraded = 0;
+    const rejRe = /process\.on\(\s*['"]unhandledRejection['"]\s*,\s*\(\s*err\s*\)\s*=>\s*console\.error\([^\n]*\)\s*\);?/;
+    const excRe = /process\.on\(\s*['"]uncaughtException['"]\s*,\s*\(\s*err\s*\)\s*=>\s*console\.error\([^\n]*\)\s*\);?/;
+
+    if (rejRe.test(code)) {
+      code = code.replace(
+        rejRe,
+        'process.on(\'unhandledRejection\', (err) => { const m = err?.message || String(err); if (err?.code === 50027 || err?.code === 10062 || err?.name === \'RateLimitError\' || /Invalid Webhook Token/i.test(m)) return console.warn(\'[WEBHOOK-GUARD] Suppressed stale rejection:\', m); console.error(\'Unhandled Rejection:\', m); });'
+      );
+      procUpgraded++;
+    }
+    if (excRe.test(code)) {
+      code = code.replace(
+        excRe,
+        'process.on(\'uncaughtException\', (err) => { const m = err?.message || String(err); if (err?.code === 50027 || err?.code === 10062 || err?.name === \'RateLimitError\' || /Invalid Webhook Token/i.test(m)) return console.warn(\'[WEBHOOK-GUARD] Suppressed stale exception:\', m); console.error(\'Uncaught Exception:\', m); });'
+      );
+      procUpgraded++;
+    }
+    if (procUpgraded > 0) {
+      results.push({ label: '5. Suppress Noisy 50027 / Invalid Webhook Token Process Logs', status: 'ok', text: 'APPLIED (' + procUpgraded + '/2)' });
+    } else {
+      results.push({ label: '5. Suppress Noisy 50027 / Invalid Webhook Token Process Logs', status: 'warn', text: 'ALREADY CUSTOM / SKIPPED' });
+    }
+
+    // 6. Real JS Syntax Validation
+    let syntaxOk = false;
     try {
-      new Function('exports', 'require', 'module', '__filename', '__dirname', code);
-      log('\n🎉 SYNTAX CHECK PASSED (0 errors)!', 'ok');
-      log('👉 Click "Download Fixed index.js", upload to Wispbyte (/home/container/index.js), restart, and run /rank.', 'info');
-      patchedOutput = code;
-      downloadBtn.disabled = false;
-    } catch (syntaxErr) {
-      log(`\n❌ SYNTAX CHECK FAILED: ${syntaxErr.message}`, 'err');
-      patchedOutput = null;
-      downloadBtn.disabled = true;
+      new Function(code);
+      syntaxOk = true;
+      results.push({ label: '6. JavaScript Syntax Verification (new Function parse)', status: 'ok', text: 'VALID JS' });
+    } catch (synErr) {
+      results.push({ label: '6. JavaScript Syntax Verification (new Function parse)', status: 'err', text: 'SYNTAX ERROR' });
+      logs.push('SYNTAX ERROR: ' + synErr.message);
     }
+
+    const fatalErrors = results.filter(r => r.status === 'err').length;
+    logs.push('Original size: ' + originalCode.length.toLocaleString() + ' chars');
+    logs.push('Patched size : ' + code.length.toLocaleString() + ' chars (+' + (code.length - originalCode.length).toLocaleString() + ' chars)');
+    logs.push(fatalErrors === 0 && syntaxOk
+      ? 'SUCCESS: File is ready to download and upload to Wispbyte!'
+      : 'FAILED: Please make sure you uploaded your full index 20.js file.');
+
+    return { code, results, logs, ready: fatalErrors === 0 && syntaxOk };
+  }
+
+  function render(report, fileName) {
+    checksEl.innerHTML = '';
+    for (const r of report.results) {
+      const div = document.createElement('div');
+      div.className = 'item';
+      div.innerHTML = '<span>' + r.label + '</span><span class="tag ' + r.status + '">' + r.text + '</span>';
+      checksEl.appendChild(div);
+    }
+    checksEl.classList.remove('hidden');
+    actionsEl.classList.remove('hidden');
+    logBox.classList.remove('hidden');
+    logBox.textContent = 'File: ' + fileName + '\n' + report.logs.join('\n');
+
+    patchedOutput = report.ready ? report.code : '';
+    outputFilename = fileName.replace(/(\.js)?$/i, '.patched.js');
+    downloadBtn.disabled = !report.ready;
+    copyBtn.disabled = !report.ready;
   }
 
   function handleFile(file) {
     if (!file) return;
-    fileLabel.textContent = `Selected: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
     const reader = new FileReader();
-    reader.onload = () => patchSource(String(reader.result || ''));
-    reader.onerror = () => {
-      clearLog();
-      log('❌ Failed to read file.', 'err');
+    reader.onload = () => {
+      const text = String(reader.result || '');
+      const report = applyPatch(text);
+      render(report, file.name);
     };
-    reader.readAsText(file, 'utf-8');
+    reader.readAsText(file);
   }
 
-  fileInput.addEventListener('change', (e) => handleFile(e.target.files?.[0]));
-  dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('drag'); });
-  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag'));
+  fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+
+  dropZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.classList.add('dragover');
+  });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
   dropZone.addEventListener('drop', (e) => {
     e.preventDefault();
-    dropZone.classList.remove('drag');
-    handleFile(e.dataTransfer.files?.[0]);
+    dropZone.classList.remove('dragover');
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleFile(e.dataTransfer.files[0]);
+    }
   });
 
   downloadBtn.addEventListener('click', () => {
@@ -472,11 +673,31 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'index.js';
+    a.download = outputFilename;
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  copyBtn.addEventListener('click', async () => {
+    if (!patchedOutput) return;
+    try {
+      await navigator.clipboard.writeText(patchedOutput);
+      const prev = copyBtn.textContent;
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => { copyBtn.textContent = prev; }, 1600);
+    } catch {
+      logBox.textContent += '\nClipboard permission blocked — use Download Patched File instead.';
+    }
+  });
+
+  resetBtn.addEventListener('click', () => {
+    fileInput.value = '';
+    patchedOutput = '';
+    checksEl.classList.add('hidden');
+    actionsEl.classList.add('hidden');
+    logBox.classList.add('hidden');
   });
 })();
 </script>
