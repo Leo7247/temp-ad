@@ -3,14 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Parley Bot 1-Shot Rank &amp; Wispbyte Patcher</title>
+<title>Parley Bot V4 Rank Webhook Patcher</title>
 <style>
   :root {
     --bg: #0b1020;
     --card: #131a30;
     --border: #263257;
     --accent: #3cc9bd;
-    --accent2: #7c6bff;
     --ok: #2ecc71;
     --warn: #f39c12;
     --err: #ff5c72;
@@ -39,10 +38,11 @@
   }
   h1 {
     margin: 0 0 6px;
-    font-size: 1.5rem;
+    font-size: 1.45rem;
     display: flex;
     align-items: center;
     gap: 10px;
+    flex-wrap: wrap;
   }
   .badge {
     font-size: 0.72rem;
@@ -60,6 +60,7 @@
     line-height: 1.5;
   }
   .drop {
+    display: block;
     border: 2px dashed #394b82;
     border-radius: 14px;
     padding: 30px 20px;
@@ -96,11 +97,6 @@
     background: linear-gradient(135deg, var(--accent), #27a99f);
     color: #061414;
   }
-  .btn-secondary {
-    background: #1f2a4a;
-    color: var(--text);
-    border: 1px solid var(--border);
-  }
   .log {
     margin-top: 18px;
     background: #0a0f1e;
@@ -110,7 +106,7 @@
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.84rem;
     line-height: 1.6;
-    max-height: 320px;
+    max-height: 340px;
     overflow-y: auto;
     white-space: pre-wrap;
   }
@@ -118,56 +114,26 @@
   .warn { color: var(--warn); }
   .err { color: var(--err); }
   .info { color: var(--accent); }
-  .startup-box {
-    margin-top: 20px;
-    background: rgba(124, 107, 255, 0.08);
-    border: 1px solid rgba(124, 107, 255, 0.35);
-    border-radius: 12px;
-    padding: 14px 16px;
-  }
-  .startup-box h3 {
-    margin: 0 0 8px;
-    font-size: 0.96rem;
-    color: #c8c1ff;
-  }
-  code.cmd {
-    display: block;
-    background: #090d1a;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 12px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.8rem;
-    color: #d7f8f5;
-    overflow-x: auto;
-    user-select: all;
-  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>🛠️ Parley Bot 1-Shot Patcher <span class="badge">V3 • Wispbyte Ready</span></h1>
+  <h1>🛠️ Parley Bot V4 Patcher <span class="badge">Abortable Webhook + REST 429 Fix</span></h1>
   <p class="sub">
-    Upload your current <code>index 17-rankfixed.js</code> (or <code>index.js</code>). This runs 100% locally in your browser, keeps your bot token &amp; config untouched, fixes every rank-card hang/timeout bug, verifies zero JS syntax errors, and downloads a clean <code>index.js</code>.
+    Upload your current Wispbyte <code>index.js</code>. Runs 100% locally in your browser: replaces <code>/rank</code> with an abortable webhook upload (stops the Discord.js <code>editReply</code> queue deadlock), logs hidden HTTP <code>429</code> rate limits, and verifies zero syntax errors before download.
   </p>
 
   <label class="drop" id="dropZone">
     <input type="file" id="fileInput" accept=".js,.txt" />
-    <strong>📂 Click or drag &amp; drop your <code>index 17-rankfixed.js</code> here</strong>
+    <strong>📂 Click or drag &amp; drop your <code>index.js</code> here</strong>
     <span id="fileLabel">No file selected yet</span>
   </label>
 
   <div class="actions">
     <button class="btn-primary" id="downloadBtn" disabled>⬇️ Download Fixed index.js</button>
-    <button class="btn-secondary" id="copyStartupBtn">📋 Copy Wispbyte Startup Command</button>
   </div>
 
   <div class="log" id="logBox"><span class="info">Waiting for file upload...</span></div>
-
-  <div class="startup-box">
-    <h3>🚀 Wispbyte Startup Command (Main File: <code>index.js</code>)</h3>
-    <code class="cmd" id="startupCmd">if [[ -d .git ]] && [[ {{AUTO_UPDATE}} == "1" ]]; then git pull; fi; if [[ ! -z ${NODE_PACKAGES} ]]; then /usr/local/bin/npm install ${NODE_PACKAGES}; fi; if [[ ! -z ${UNORDERED_NODE_PACKAGES} ]]; then /usr/local/bin/npm install ${UNORDERED_NODE_PACKAGES}; fi; if [ -f /home/container/package.json ]; then /usr/local/bin/npm install; fi; /usr/local/bin/node --dns-result-order=ipv4first --max-old-space-size=384 /home/container/{{MAIN_FILE}}</code>
-  </div>
 </div>
 
 <script>
@@ -176,9 +142,7 @@
   const fileInput = document.getElementById('fileInput');
   const fileLabel = document.getElementById('fileLabel');
   const downloadBtn = document.getElementById('downloadBtn');
-  const copyStartupBtn = document.getElementById('copyStartupBtn');
   const logBox = document.getElementById('logBox');
-  const startupCmdEl = document.getElementById('startupCmd');
 
   let patchedOutput = null;
 
@@ -227,20 +191,17 @@
       const ch = src[i];
       const next = src[i + 1];
 
-      // Line comment
       if (ch === '/' && next === '/') {
         i += 2;
         while (i < len && src[i] !== '\n') i++;
         continue;
       }
-      // Block comment
       if (ch === '/' && next === '*') {
         i += 2;
         while (i < len && !(src[i] === '*' && src[i + 1] === '/')) i++;
         i += 2;
         continue;
       }
-      // Single or double quoted string
       if (ch === "'" || ch === '"') {
         const q = ch;
         i++;
@@ -251,7 +212,6 @@
         }
         continue;
       }
-      // Template literal
       if (ch === '`') {
         i++;
         while (i < len) {
@@ -267,7 +227,6 @@
         }
         continue;
       }
-      // Regex literal
       if (ch === '/' && prevTokenAllowsRegex(i)) {
         i++;
         let inClass = false;
@@ -293,7 +252,6 @@
         if (tplStack.length > 0 && depth === tplStack[tplStack.length - 1]) {
           tplStack.pop();
           i++;
-          // Continue scanning enclosing template literal
           while (i < len) {
             if (src[i] === '\\') { i += 2; continue; }
             if (src[i] === '$' && src[i + 1] === '{') {
@@ -328,8 +286,6 @@
     };
   }
 
-  // ===== REPLACEMENT CODE BLOCKS =====
-
   const NET_FIX_HEADER = `// === PARLEY_NET_FIX_V3 (Wispbyte IPv4-first + Happy Eyeballs guard) ===
 try {
     const _dns = require('dns');
@@ -339,389 +295,20 @@ try {
 } catch {}
 `;
 
-  const NEW_ENSURE_USER_XP = `function ensureUserXP(guildData, userId) {
-    if (!guildData.users || typeof guildData.users !== 'object') guildData.users = {};
-    if (!guildData.users[userId] || typeof guildData.users[userId] !== 'object') {
-        guildData.users[userId] = {
-            xp: 0,
-            totalXp: 0,
-            level: 0,
-            messages: 0,
-            voiceMins: 0,
-            coins: 0,
-            rep: 0,
-            streak: 0,
-            lastActiveDay: '',
-            lastDaily: 0,
-            lastRep: 0
-        };
-    }
-    const u = guildData.users[userId];
-    const cleanNum = (v, fallback = 0) => (Number.isFinite(Number(v)) ? Math.max(0, Number(v)) : fallback);
-    u.xp = Math.floor(cleanNum(u.xp, 0));
-    u.level = Math.floor(cleanNum(u.level, 0));
-    u.totalXp = Math.floor(cleanNum(u.totalXp, u.xp));
-    u.messages = Math.floor(cleanNum(u.messages, 0));
-    u.voiceMins = Math.floor(cleanNum(u.voiceMins, 0));
-    u.coins = Math.floor(cleanNum(u.coins, 0));
-    u.rep = Math.floor(cleanNum(u.rep, 0));
-    u.streak = Math.floor(cleanNum(u.streak, 0));
-    if (typeof u.lastActiveDay !== 'string') u.lastActiveDay = '';
-    u.lastDaily = cleanNum(u.lastDaily, 0);
-    u.lastRep = cleanNum(u.lastRep, 0);
-    return u;
-}`;
+  const REST_DIAG_SNIPPET = `/* PARLEY_REST_DIAG_V4 */
+if (typeof client !== 'undefined' && client?.rest?.on) {
+    client.rest.on('rateLimited', (info) => {
+        console.warn(\`[REST 429] route=\${info.route} wait=\${info.retryAfter ?? info.timeToReset}ms global=\${info.global}\`);
+    });
+    client.rest.on('response', (req, res) => {
+        const status = res?.status ?? res?.statusCode;
+        if (status >= 400) console.warn(\`[REST HTTP \${status}] \${req.method} \${req.path}\`);
+    });
+}
+`;
 
-  const NEW_FETCH_MEMBER_CACHED = `async function fetchMemberCached(guild, userId, timeoutMs = 1500) {
-    if (!guild || !userId) return null;
-    const cached = guild.members.cache.get(userId);
-    if (cached) return cached;
-    let timer;
-    try {
-        return await Promise.race([
-            guild.members.fetch(userId).catch(() => null),
-            new Promise((resolve) => {
-                timer = setTimeout(() => resolve(null), timeoutMs);
-                timer.unref?.();
-            })
-        ]);
-    } finally {
-        clearTimeout(timer);
-    }
-}`;
-
-  const NEW_RESOLVE_CANVAS_FONT = `function resolveVerifiedCanvasFont() {
-    if (_verifiedCanvasFont !== undefined) return _verifiedCanvasFont;
-    _verifiedCanvasFont = null;
-    if (process.env.DISABLE_NATIVE_CANVAS === '1') return null;
-    if (!CanvasLib || typeof CanvasLib.createCanvas !== 'function') return null;
-
-    try {
-        // Only auto-enable @napi-rs/canvas (has GlobalFonts & async Skia encode; avoids node-canvas Linux Fontconfig freezes)
-        if (CanvasLib.GlobalFonts && Array.isArray(CanvasLib.GlobalFonts.families)) {
-            const preferred = ['DejaVu Sans', 'Liberation Sans', 'Noto Sans', 'Ubuntu', 'Arial', 'Helvetica', 'Roboto'];
-            const available = CanvasLib.GlobalFonts.families
-                .map(f => (typeof f === 'string' ? f : f?.family))
-                .filter(Boolean);
-            if (!available.length) return null;
-            const match = preferred.find(p => available.some(a => a.toLowerCase() === p.toLowerCase()));
-            _verifiedCanvasFont = match || available[0];
-            return _verifiedCanvasFont;
-        }
-        // Skip legacy node-canvas on Linux containers unless explicitly opted in (prevents Fontconfig main-thread hangs on Wispbyte)
-        if (process.platform === 'linux' && process.env.ALLOW_NODE_CANVAS !== '1') {
-            return null;
-        }
-        _verifiedCanvasFont = 'DejaVu Sans, Liberation Sans, Arial, sans-serif';
-    } catch {
-        _verifiedCanvasFont = null;
-    }
-    return _verifiedCanvasFont;
-}`;
-
-  const NEW_BUILD_MEMBER_CARD_PNG = `let _parleyCanvasCircuitBroken = false;
-async function buildMemberCardPNG(options = {}) {
-    const rawUsername = options.username || options.displayName || 'Member';
-    const fallbackUsername = options.fallbackUsername || rawUsername;
-    const avatarUrl = options.avatarUrl || null;
-    const accentHex = options.accentHex || '#5865F2';
-    const badgeText = String(options.badgeText || (options.cardType === 'rank' ? 'RANK CARD' : options.cardType === 'levelup' ? 'LEVEL UP!' : 'WELCOME'));
-    const titleText = (options.titleText && options.titleText !== 'USERNAME') ? String(options.titleText) : String(rawUsername);
-    const subtitleText = String(options.subtitleText || 'SERVER MEMBER');
-    const metaText = String(options.metaText || '');
-    const progressLabel = String(options.progressLabel || '');
-
-    const badgeLower = badgeText.toLowerCase();
-    const inferredType = options.cardType || (
-        /(leave|left|goodbye|farewell)/.test(badgeLower) ? 'leave'
-            : /(welcome|joined|new member)/.test(badgeLower) ? 'welcome'
-                : /(level\\s*up|leveled)/.test(badgeLower) ? 'levelup'
-                    : 'rank'
-    );
-
-    const isWelcomeOrLeave = inferredType === 'welcome' || inferredType === 'leave';
-
-    let progressRatio = options.progressRatio;
-    if (!isWelcomeOrLeave && (progressRatio === undefined || progressRatio === null)) {
-        const curXp = Number(options.xp);
-        const reqXp = Number(options.neededXp ?? options.xpNeeded);
-        if (Number.isFinite(curXp) && Number.isFinite(reqXp) && reqXp > 0) {
-            progressRatio = curXp / reqXp;
-        }
-    }
-    const hasProgressBar = !isWelcomeOrLeave && typeof progressRatio === 'number' && Number.isFinite(progressRatio);
-    const clampedProgress = hasProgressBar ? Math.min(Math.max(progressRatio, 0), 1) : null;
-
-    let circleBadgeText = options.circleBadgeText;
-    if (!circleBadgeText || (isWelcomeOrLeave && /^lvl\\s*1$/i.test(String(circleBadgeText).trim()))) {
-        if (inferredType === 'leave') {
-            circleBadgeText = 'GOODBYE';
-        } else if (inferredType === 'welcome') {
-            circleBadgeText = options.memberCount ? \`#\${options.memberCount}\` : 'NEW';
-        } else if (options.level !== undefined && options.level !== null) {
-            circleBadgeText = \`LVL \${options.level}\`;
-        } else {
-            circleBadgeText = 'RANK';
-        }
-    }
-
-    const W = 820;
-    const H = 260;
-    const accent = hexToRgb(accentHex, [88, 101, 242]);
-    const canvasFont = _parleyCanvasCircuitBroken ? null : resolveVerifiedCanvasFont();
-
-    const _cardTimeout = (promise, ms, label) => {
-        let timer;
-        return Promise.race([
-            promise,
-            new Promise((_, reject) => {
-                timer = setTimeout(() => reject(new Error(\`\${label} timed out (\${ms}ms)\`)), ms);
-                timer.unref?.();
-            })
-        ]).finally(() => clearTimeout(timer));
-    };
-
-    if (canvasFont && CanvasLib && typeof CanvasLib.createCanvas === 'function') {
-        try {
-            const nativePng = await _cardTimeout((async () => {
-                const canvas = CanvasLib.createCanvas(W, H);
-                const ctx = canvas.getContext('2d');
-
-                const grad = ctx.createLinearGradient(0, 0, W, H);
-                grad.addColorStop(0, '#0e111d');
-                grad.addColorStop(1, '#1a1f36');
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, W, H);
-
-                const orb = ctx.createRadialGradient(W * 0.85, H * 0.2, 10, W * 0.85, H * 0.2, 260);
-                orb.addColorStop(0, \`rgba(\${accent[0]}, \${accent[1]}, \${accent[2]}, 0.35)\`);
-                orb.addColorStop(1, 'rgba(0,0,0,0)');
-                ctx.fillStyle = orb;
-                ctx.fillRect(0, 0, W, H);
-
-                ctx.fillStyle = 'rgba(13, 16, 28, 0.86)';
-                drawCanvasRoundRect(ctx, 22, 20, W - 44, H - 40, 20);
-                ctx.fill();
-                ctx.lineWidth = 2.5;
-                ctx.strokeStyle = \`rgb(\${accent[0]}, \${accent[1]}, \${accent[2]})\`;
-                ctx.stroke();
-
-                ctx.fillStyle = \`rgb(\${accent[0]}, \${accent[1]}, \${accent[2]})\`;
-                drawCanvasRoundRect(ctx, 22, 46, 7, H - 92, 4);
-                ctx.fill();
-
-                const cx = 130;
-                const cy = 122;
-                ctx.beginPath();
-                ctx.arc(cx, cy, 68, 0, Math.PI * 2);
-                ctx.fillStyle = \`rgb(\${accent[0]}, \${accent[1]}, \${accent[2]})\`;
-                ctx.fill();
-
-                ctx.beginPath();
-                ctx.arc(cx, cy, 62, 0, Math.PI * 2);
-                ctx.fillStyle = '#161b2d';
-                ctx.fill();
-
-                let avatarDrawn = false;
-                if (avatarUrl && typeof CanvasLib.loadImage === 'function') {
-                    const avAbort = new AbortController();
-                    const avTimer = setTimeout(() => avAbort.abort(), 1200);
-                    avTimer.unref?.();
-                    try {
-                        const pngUrl = String(avatarUrl).replace(/\\.(webp|gif)(\\?.*)?$/i, '.png$2');
-                        const avRes = await fetch(pngUrl, { signal: avAbort.signal });
-                        if (avRes.ok) {
-                            const avBuf = Buffer.from(await _cardTimeout(avRes.arrayBuffer(), 1000, 'Avatar download'));
-                            const img = await _cardTimeout(CanvasLib.loadImage(avBuf), 900, 'Avatar decode');
-                            ctx.save();
-                            ctx.beginPath();
-                            ctx.arc(cx, cy, 62, 0, Math.PI * 2);
-                            ctx.closePath();
-                            ctx.clip();
-                            ctx.drawImage(img, cx - 62, cy - 62, 124, 124);
-                            ctx.restore();
-                            avatarDrawn = true;
-                        }
-                    } catch {}
-                    finally { clearTimeout(avTimer); }
-                }
-
-                if (!avatarDrawn) {
-                    const cleanName = sanitizeCardText(rawUsername, 20) || sanitizeCardText(fallbackUsername, 20) || 'MB';
-                    const parts = cleanName.split(/\\s+/).filter(Boolean);
-                    const initials = parts.length >= 2 ? \`\${parts[0][0]}\${parts[1][0]}\` : cleanName.slice(0, 2);
-                    ctx.fillStyle = '#FFFFFF';
-                    ctx.font = \`bold 42px "\${canvasFont}"\`;
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'middle';
-                    ctx.fillText(initials, cx, cy);
-                    ctx.textAlign = 'left';
-                    ctx.textBaseline = 'alphabetic';
-                }
-
-                const pillTxt = String(circleBadgeText).toUpperCase().slice(0, 12);
-                ctx.font = \`bold 14px "\${canvasFont}"\`;
-                const pillW = Math.max(88, Math.ceil(ctx.measureText(pillTxt).width) + 24);
-                ctx.fillStyle = \`rgb(\${accent[0]}, \${accent[1]}, \${accent[2]})\`;
-                drawCanvasRoundRect(ctx, cx - pillW / 2, 184, pillW, 24, 12);
-                ctx.fill();
-                ctx.fillStyle = '#0c0f1a';
-                ctx.textAlign = 'center';
-                ctx.fillText(pillTxt, cx, 201);
-                ctx.textAlign = 'left';
-
-                ctx.font = \`bold 15px "\${canvasFont}"\`;
-                const badgeUp = badgeText.toUpperCase().slice(0, 28);
-                const badgeW = Math.max(140, Math.ceil(ctx.measureText(badgeUp).width) + 32);
-                ctx.fillStyle = \`rgba(\${accent[0]}, \${accent[1]}, \${accent[2]}, 0.25)\`;
-                drawCanvasRoundRect(ctx, 226, 36, badgeW, 30, 15);
-                ctx.fill();
-                ctx.fillStyle = \`rgb(\${Math.min(255, accent[0] + 70)}, \${Math.min(255, accent[1] + 70)}, \${Math.min(255, accent[2] + 70)})\`;
-                ctx.fillText(badgeUp, 242, 56);
-
-                ctx.fillStyle = '#FFFFFF';
-                ctx.font = \`bold 32px "\${canvasFont}"\`;
-                ctx.fillText(titleText.slice(0, 24), 226, 106);
-
-                ctx.fillStyle = '#CBD5E1';
-                ctx.font = \`bold 18px "\${canvasFont}"\`;
-                ctx.fillText(subtitleText.slice(0, 44), 226, 138);
-
-                if (metaText) {
-                    ctx.fillStyle = '#94A3B8';
-                    ctx.font = \`15px "\${canvasFont}"\`;
-                    ctx.fillText(metaText.slice(0, 52), 226, 164);
-                }
-
-                if (hasProgressBar) {
-                    const barX = 226;
-                    const barY = 184;
-                    const barW = 540;
-                    const barH = 28;
-                    ctx.fillStyle = '#1E253D';
-                    drawCanvasRoundRect(ctx, barX, barY, barW, barH, 14);
-                    ctx.fill();
-
-                    const fillW = Math.max(28, Math.round(barW * clampedProgress));
-                    ctx.fillStyle = \`rgb(\${accent[0]}, \${accent[1]}, \${accent[2]})\`;
-                    drawCanvasRoundRect(ctx, barX, barY, fillW, barH, 14);
-                    ctx.fill();
-
-                    ctx.font = \`bold 14px "\${canvasFont}"\`;
-                    ctx.fillStyle = 'rgba(0,0,0,0.55)';
-                    ctx.fillText(progressLabel.slice(0, 44), barX + 17, barY + 20);
-                    ctx.fillStyle = '#FFFFFF';
-                    ctx.fillText(progressLabel.slice(0, 44), barX + 16, barY + 19);
-                } else {
-                    ctx.fillStyle = \`rgba(\${accent[0]}, \${accent[1]}, \${accent[2]}, 0.18)\`;
-                    drawCanvasRoundRect(ctx, 226, 184, 540, 28, 12);
-                    ctx.fill();
-                    ctx.fillStyle = '#E2E8F0';
-                    ctx.font = \`bold 15px "\${canvasFont}"\`;
-                    ctx.fillText((progressLabel || (inferredType === 'leave' ? 'WE WISH YOU ALL THE BEST!' : 'GLAD TO HAVE YOU WITH US!')).slice(0, 46), 242, 203);
-                }
-
-                const encoded = typeof canvas.encode === 'function'
-                    ? await canvas.encode('png')
-                    : canvas.toBuffer('image/png');
-                return Buffer.from(encoded);
-            })(), 2200, 'Native Canvas');
-
-            if (Buffer.isBuffer(nativePng) && nativePng.length > 100) {
-                return nativePng;
-            }
-        } catch (canvasErr) {
-            _parleyCanvasCircuitBroken = true;
-            console.warn('[CARD] Native Canvas disabled -> instant PurePixelCanvas fallback:', canvasErr?.message || canvasErr);
-        }
-    }
-
-    // Fast pure-Node PNG renderer (~25ms, synchronous deflateSync level 1, zero network/C++/threadpool hangs)
-    const pc = new PurePixelCanvas(W, H);
-    pc.fillGradientBg([14, 17, 29], [25, 31, 52], accent);
-
-    pc.fillCircle(740, 52, 85, accent[0], accent[1], accent[2], 0.12);
-    pc.fillCircle(680, 225, 60, accent[0], accent[1], accent[2], 0.08);
-
-    pc.fillRoundedRect(22, 20, W - 44, H - 40, 20, 12, 15, 26, 0.88);
-    pc.strokeRoundedRect(22, 20, W - 44, H - 40, 20, 2, accent[0], accent[1], accent[2], 0.95);
-    pc.fillRoundedRect(22, 46, 7, H - 92, 4, accent[0], accent[1], accent[2], 1);
-
-    const cx = 130;
-    const cy = 122;
-    pc.fillCircle(cx, cy, 70, accent[0], accent[1], accent[2], 0.25);
-    pc.fillCircle(cx, cy, 64, accent[0], accent[1], accent[2], 1);
-    pc.fillCircle(cx, cy, 58, 22, 27, 45, 1);
-    pc.fillCircle(cx, cy, 52, accent[0], accent[1], accent[2], 0.22);
-
-    const safeUser = sanitizeCardText(rawUsername, 20) || sanitizeCardText(fallbackUsername, 20) || 'MEMBER';
-    const words = safeUser.split(/\\s+/).filter(Boolean);
-    const initials = words.length >= 2
-        ? \`\${words[0][0]}\${words[1][0]}\`
-        : (words[0] || 'MB').slice(0, 2);
-    const initScale = 6;
-    const initW = pc.measureText(initials, initScale);
-    pc.drawText(initials, cx - Math.floor(initW / 2), cy - 22, initScale, 255, 255, 255, 1);
-
-    const pillTxt = sanitizeCardText(circleBadgeText, 12) || (isWelcomeOrLeave ? 'NEW' : 'RANK');
-    const pillW = Math.max(88, pc.measureText(pillTxt, 2) + 20);
-    pc.fillRoundedRect(cx - Math.floor(pillW / 2), 184, pillW, 24, 12, accent[0], accent[1], accent[2], 1);
-    pc.drawText(pillTxt, cx - Math.floor(pc.measureText(pillTxt, 2) / 2), 189, 2, 12, 15, 26, 1);
-
-    const topBadge = sanitizeCardText(badgeText, 26) || (isWelcomeOrLeave ? 'WELCOME' : 'RANK CARD');
-    const topBadgeW = Math.max(140, pc.measureText(topBadge, 2) + 26);
-    pc.fillRoundedRect(226, 36, topBadgeW, 28, 14, accent[0], accent[1], accent[2], 0.26);
-    pc.strokeRoundedRect(226, 36, topBadgeW, 28, 14, 1, accent[0], accent[1], accent[2], 0.8);
-    pc.drawText(
-        topBadge,
-        239,
-        43,
-        2,
-        Math.min(255, accent[0] + 75),
-        Math.min(255, accent[1] + 75),
-        Math.min(255, accent[2] + 75),
-        1
-    );
-
-    const cleanTitle = sanitizeCardText(titleText, 22) || safeUser;
-    const titleScale = cleanTitle.length > 15 ? 4 : 5;
-    pc.drawText(cleanTitle, 226, 78, titleScale, 255, 255, 255, 1);
-
-    const cleanSub = sanitizeCardText(subtitleText, 42);
-    pc.drawText(cleanSub, 226, 124, 2, 210, 220, 235, 1);
-
-    if (metaText) {
-        const cleanMeta = sanitizeCardText(metaText, 44);
-        pc.drawText(cleanMeta, 226, 148, 2, 150, 165, 190, 1);
-    }
-
-    const barX = 226;
-    const barY = 182;
-    const barW = 542;
-    const barH = 28;
-
-    if (hasProgressBar) {
-        pc.fillRoundedRect(barX, barY, barW, barH, 14, 30, 37, 61, 1);
-        const fillW = Math.max(28, Math.round(barW * clampedProgress));
-        pc.fillRoundedRect(barX, barY, fillW, barH, 14, accent[0], accent[1], accent[2], 1);
-        pc.strokeRoundedRect(barX, barY, barW, barH, 14, 1, accent[0], accent[1], accent[2], 0.7);
-
-        const pTxt = sanitizeCardText(progressLabel, 38) || \`\${Math.round(clampedProgress * 100)}% XP\`;
-        pc.drawText(pTxt, barX + 17, barY + 8, 2, 10, 12, 22, 0.75);
-        pc.drawText(pTxt, barX + 16, barY + 7, 2, 255, 255, 255, 1);
-    } else {
-        pc.fillRoundedRect(barX, barY, barW, barH, 12, accent[0], accent[1], accent[2], 0.18);
-        pc.strokeRoundedRect(barX, barY, barW, barH, 12, 1, accent[0], accent[1], accent[2], 0.6);
-        const fallbackBanner = inferredType === 'leave' ? 'WE WISH YOU ALL THE BEST!' : 'WELCOME TO THE COMMUNITY!';
-        const wTxt = sanitizeCardText(progressLabel || fallbackBanner, 40);
-        pc.drawText(wTxt, barX + 16, barY + 7, 2, 235, 242, 255, 1);
-    }
-
-    return pc.toPNG();
-}`;
-
-  const NEW_RANK_COMMAND = `if (commandName === 'rank') {
-                /* PARLEY_RANK_SAFE_V3 */
+  const NEW_RANK_V4 = `if (commandName === 'rank') {
+                /* PARLEY_RANK_SAFE_V4 */
                 const _rankStart = Date.now();
                 console.log(\`[RANK] /rank invoked by \${user.tag} in \${guild.name}\`);
                 if (!interaction.deferred && !interaction.replied) {
@@ -741,6 +328,29 @@ async function buildMemberCardPNG(options = {}) {
                             timer.unref?.();
                         })
                     ]).finally(() => clearTimeout(timer));
+                };
+                const _patchWebhook = async (body, headers, timeoutMs) => {
+                    const ac = new AbortController();
+                    const t = setTimeout(() => ac.abort(), timeoutMs);
+                    t.unref?.();
+                    try {
+                        const url = \`https://discord.com/api/v10/webhooks/\${interaction.applicationId}/\${interaction.token}/messages/@original\`;
+                        const res = await fetch(url, { method: 'PATCH', headers, body, signal: ac.signal });
+                        if (!res.ok) {
+                            const txt = await res.text().catch(() => '');
+                            const retryAfter = res.headers.get('retry-after') || '';
+                            const retryNote = retryAfter ? ' (retry-after=' + retryAfter + 's)' : '';
+                            throw new Error('HTTP ' + res.status + retryNote + ': ' + txt.slice(0, 200));
+                        }
+                        return true;
+                    } catch (e) {
+                        const detail = e?.name === 'AbortError'
+                            ? \`Webhook PATCH timed out after \${timeoutMs}ms\`
+                            : (e?.cause?.code || e?.cause?.message || e?.message || String(e));
+                        throw new Error(detail);
+                    } finally {
+                        clearTimeout(t);
+                    }
                 };
                 try {
                     const targetUser = interaction.options.getUser('user') || user;
@@ -813,15 +423,17 @@ async function buildMemberCardPNG(options = {}) {
                     const canAttach = !channel?.permissionsFor || !guild.members.me ||
                         channel.permissionsFor(guild.members.me)?.has(PermissionsBitField.Flags.AttachFiles);
 
-                    if (pngBuf && Buffer.isBuffer(pngBuf) && pngBuf.length > 100 && canAttach) {
-                        const attachment = new AttachmentBuilder(pngBuf, { name: 'rank-card.png' });
+                    if (pngBuf && Buffer.isBuffer(pngBuf) && pngBuf.length > 100 && canAttach && typeof FormData === 'function' && typeof Blob === 'function') {
+                        console.log(\`[RANK] PNG ready (\${pngBuf.length} bytes) in \${Date.now() - _rankStart}ms — uploading...\`);
                         rankEmbed.setImage('attachment://rank-card.png');
                         try {
-                            await _withTimeout(
-                                interaction.editReply({ embeds: [rankEmbed], files: [attachment] }),
-                                10000,
-                                'Discord PNG upload'
-                            );
+                            const form = new FormData();
+                            form.append('payload_json', JSON.stringify({
+                                embeds: [rankEmbed.toJSON()],
+                                attachments: [{ id: 0, filename: 'rank-card.png' }]
+                            }));
+                            form.append('files[0]', new Blob([pngBuf], { type: 'image/png' }), 'rank-card.png');
+                            await _patchWebhook(form, undefined, 7000);
                             console.log(\`[RANK] Sent PNG rank card in \${Date.now() - _rankStart}ms\`);
                             return;
                         } catch (uploadErr) {
@@ -834,22 +446,21 @@ async function buildMemberCardPNG(options = {}) {
                         .setThumbnail(targetUser.displayAvatarURL({ size: 256 }))
                         .setDescription(\`**Rank #\${rankPos}** • Level **\${curLevel}**\\n\${makeProgressBar(curXp, needed, 14)} **\${pct}%**\`);
 
-                    await _withTimeout(
-                        interaction.editReply({ embeds: [rankEmbed], files: [] }),
-                        8000,
-                        'Discord embed reply'
+                    await _patchWebhook(
+                        JSON.stringify({ embeds: [rankEmbed.toJSON()], attachments: [] }),
+                        { 'Content-Type': 'application/json' },
+                        7000
                     );
                     console.log(\`[RANK] Sent embed fallback rank card in \${Date.now() - _rankStart}ms\`);
                     return;
                 } catch (rankErr) {
-                    console.error('[RANK] Fatal /rank error:', rankErr);
-                    const errMsg = \`❌ Could not generate rank card: \${rankErr?.message || 'Unknown error'}\`;
+                    console.error('[RANK] Fatal /rank error:', rankErr?.message || rankErr);
                     try {
-                        if (interaction.deferred || interaction.replied) {
-                            await interaction.editReply({ content: errMsg, embeds: [], files: [] });
-                        } else {
-                            await interaction.reply({ content: errMsg, flags: MessageFlags.Ephemeral });
-                        }
+                        await _patchWebhook(
+                            JSON.stringify({ content: \`❌ Could not load rank card: \${rankErr?.message || 'Discord API timeout'}\`, embeds: [], attachments: [] }),
+                            { 'Content-Type': 'application/json' },
+                            5000
+                        );
                     } catch {}
                     return;
                 }
@@ -863,103 +474,53 @@ async function buildMemberCardPNG(options = {}) {
     let code = rawCode.replace(/\r\n/g, '\n');
     let applied = 0;
 
-    // 1. IPv4-first + Happy Eyeballs guard
+    // 1. Ensure IPv4-first + Happy Eyeballs guard is present
     if (!code.includes('PARLEY_NET_FIX_V3')) {
       code = NET_FIX_HEADER + '\n' + code;
-      log('✅ [1/7] Added Wispbyte IPv4-first DNS & Happy-Eyeballs anti-hang guard at top of file', 'ok');
+      log('✅ [1/3] Added Wispbyte IPv4-first DNS & Happy-Eyeballs guard', 'ok');
       applied++;
     } else {
-      log('ℹ️ [1/7] Wispbyte IPv4-first guard already present', 'info');
+      log('ℹ️ [1/3] Wispbyte IPv4-first guard already present', 'info');
     }
 
-    // 2. Hardened ensureUserXP
+    // 2. Inject REST 429 & HTTP >= 400 logger right before client.login(
+    if (!code.includes('PARLEY_REST_DIAG_V4')) {
+      const loginRegex = /^[ \t]*(?:await[ \t]+)?client\.login\s*\(/m;
+      const m = loginRegex.exec(code);
+      if (m) {
+        code = code.slice(0, m.index) + REST_DIAG_SNIPPET + '\n' + code.slice(m.index);
+        log('✅ [2/3] Added REST 429 rate-limit & HTTP error logging before client.login()', 'ok');
+        applied++;
+      } else {
+        log('⚠️ [2/3] Could not locate standalone client.login() line — REST logger skipped', 'warn');
+      }
+    } else {
+      log('ℹ️ [2/3] REST 429 diagnostic logger already present', 'info');
+    }
+
+    // 3. Upgrade /rank handler to PARLEY_RANK_SAFE_V4 (abortable direct webhook PATCH)
     {
-      const res = replaceBlockByRegex(code, /function\s+ensureUserXP\s*\([^)]*\)\s*\{/, NEW_ENSURE_USER_XP);
+      const res = replaceBlockByRegex(code, /if\s*\(\s*commandName\s*===\s*['"]rank['"]\s*\)\s*\{/, NEW_RANK_V4);
       if (res.replaced) {
         code = res.code;
-        log('✅ [2/7] Hardened ensureUserXP() against null/NaN database entries', 'ok');
+        log('✅ [3/3] Upgraded /rank to V4 (abortable webhook PATCH + embed fallback + PNG size logs)', 'ok');
         applied++;
       } else {
-        log('⚠️ [2/7] ensureUserXP() not found (skipped)', 'warn');
+        log('❌ [3/3] Could not locate if (commandName === "rank") handler!', 'err');
+        return;
       }
     }
 
-    // 3. Timeout-protected fetchMemberCached
-    {
-      const res = replaceBlockByRegex(code, /async\s+function\s+fetchMemberCached\s*\([^)]*\)\s*\{/, NEW_FETCH_MEMBER_CACHED);
-      if (res.replaced) {
-        code = res.code;
-        log('✅ [3/7] Added 1.5s gateway timeout to fetchMemberCached() (stops 120s hangs)', 'ok');
-        applied++;
-      } else {
-        log('⚠️ [3/7] fetchMemberCached() not found (skipped)', 'warn');
-      }
-    }
-
-    // 4. Hardened resolveVerifiedCanvasFont (blocks Linux node-canvas Fontconfig freezes)
-    {
-      const res = replaceBlockByRegex(code, /function\s+resolveVerifiedCanvasFont\s*\([^)]*\)\s*\{/, NEW_RESOLVE_CANVAS_FONT);
-      if (res.replaced) {
-        code = res.code;
-        log('✅ [4/7] Blocked Linux node-canvas Fontconfig freezes in resolveVerifiedCanvasFont()', 'ok');
-        applied++;
-      } else {
-        log('⚠️ [4/7] resolveVerifiedCanvasFont() not found (skipped)', 'warn');
-      }
-    }
-
-    // 5. Hardened buildMemberCardPNG (2.2s circuit-breaker + instant ~25ms sync PurePixelCanvas)
-    {
-      // Remove any earlier injected _parleyCanvasCircuitBroken line before replacing
-      code = code.replace(/let\s+_parleyCanvasCircuitBroken\s*=\s*false;\s*\n?/g, '');
-      const res = replaceBlockByRegex(code, /async\s+function\s+buildMemberCardPNG\s*\([^)]*\)\s*\{/, NEW_BUILD_MEMBER_CARD_PNG);
-      if (res.replaced) {
-        code = res.code;
-        log('✅ [5/7] Upgraded buildMemberCardPNG() with 2.2s circuit-breaker & ~25ms sync PNG encoder', 'ok');
-        applied++;
-      } else {
-        log('❌ [5/7] Could not locate buildMemberCardPNG()!', 'err');
-      }
-    }
-
-    // 6. Bulletproof /rank command handler (awaited editReply + instant member + embed fallback + timing logs)
-    {
-      const res = replaceBlockByRegex(code, /if\s*\(\s*commandName\s*===\s*['"]rank['"]\s*\)\s*\{/, NEW_RANK_COMMAND);
-      if (res.replaced) {
-        code = res.code;
-        log('✅ [6/7] Replaced /rank handler (fixed missing await, added 10s upload timeout & embed fallback)', 'ok');
-        applied++;
-      } else {
-        log('❌ [6/7] Could not locate /rank command handler!', 'err');
-      }
-    }
-
-    // 7. Null-safe leaderboard/rank sorts everywhere (protects !rank, /leaderboard, sendEnhancedLevelUp)
-    {
-      const sortRegex = /\.sort\(\s*\(a,\s*b\)\s*=>\s*\(b\[1\]\.level\s*-\s*a\[1\]\.level\)\s*\|\|\s*\(b\[1\]\.xp\s*-\s*a\[1\]\.xp\)\s*\)/g;
-      const matches = code.match(sortRegex);
-      if (matches && matches.length > 0) {
-        code = code.replace(
-          sortRegex,
-          '.sort((a, b) => ((Number(b[1]?.level) || 0) - (Number(a[1]?.level) || 0)) || ((Number(b[1]?.xp) || 0) - (Number(a[1]?.xp) || 0)))'
-        );
-        log(`✅ [7/7] Made ${matches.length} leaderboard/rank XP sort(s) null-safe (!rank & /leaderboard protected)`, 'ok');
-        applied++;
-      } else {
-        log('ℹ️ [7/7] All XP sorts already null-safe', 'info');
-      }
-    }
-
-    // Final: Browser V8/SpiderMonkey JS Syntax Verification!
+    // Final JS Syntax Verification
     try {
       new Function('exports', 'require', 'module', '__filename', '__dirname', code);
       log(`\n🎉 SYNTAX CHECK PASSED (0 errors)! ${applied} patch(es) applied.`, 'ok');
-      log('👉 Click "Download Fixed index.js", upload it to Wispbyte as /home/container/index.js, and restart.', 'info');
+      log('👉 Click "Download Fixed index.js", upload to Wispbyte (/home/container/index.js), restart, and run /rank.', 'info');
       patchedOutput = code;
       downloadBtn.disabled = false;
     } catch (syntaxErr) {
       log(`\n❌ SYNTAX CHECK FAILED: ${syntaxErr.message}`, 'err');
-      log('Download disabled to protect your bot file. Please verify the uploaded file is not truncated.', 'err');
+      log('Download disabled to protect your bot file.', 'err');
       patchedOutput = null;
       downloadBtn.disabled = true;
     }
@@ -997,16 +558,6 @@ async function buildMemberCardPNG(options = {}) {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
-  });
-
-  copyStartupBtn.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(startupCmdEl.textContent.trim());
-      copyStartupBtn.textContent = '✅ Startup Command Copied!';
-      setTimeout(() => { copyStartupBtn.textContent = '📋 Copy Wispbyte Startup Command'; }, 2000);
-    } catch {
-      alert('Copy failed — click the startup command box to select and copy manually.');
-    }
   });
 })();
 </script>
